@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Runtime.Remoting.Channels;
 using System.Text;
-using System.Text.Json;
+//using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Xabe.FFmpeg;
@@ -37,7 +37,11 @@ namespace demo_winforms_csharp
         private int idx = 0;
         private string saveFramesDirectory = @"..\Frames";
         private string saveSettingsDirectory = @"..\Settings";
-        private string file = "tabella_md3_Nikon.json";
+        private string pathJson = "tabella_md3_Nikon.json";
+        private string pathJsonSelIdx = "sel_idx.json";
+        private List<string> md3files = new();
+        private List<int> selectedIdxs = new();
+        private Lazy<ChoseDeviceWin> choseDevice = null;
 
         List<FrameInfo> frames = new List<FrameInfo>();
 
@@ -47,31 +51,10 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            Start();
+            ChoseDevice();
 
 
-            string json = File.ReadAllText(file);
-            List<ModuleType> tabella = JsonConvert.DeserializeObject<List<ModuleType>>(json);
-            ChoseDeviceWin choseDevice = new ChoseDeviceWin(tabella);
-            choseDevice.StartPosition = this.StartPosition;
-            var elenco_idx = new List<int>();
-
-            if (choseDevice.ShowDialog() == DialogResult.OK)
-            {
-                elenco_idx = choseDevice.SelectedItems;
-            }
-
-            foreach(string e in elenco)
-            {
-                e.Replace("Nikon ", "");
-                foreach(ModuleType t in tabella)
-                    if (e == t.ToString())
-                    {
-                        System.Diagnostics.Debug.WriteLine(e);
-                    }
-            }
-
-                
+            StartDevice();
         }
 
         private void InitializeOtherComponent()
@@ -95,7 +78,40 @@ namespace demo_winforms_csharp
                 };
         }
 
-        private void Start()
+        public void ChoseDevice()
+        {
+            // Legge tutto il file JSON
+            string json = File.ReadAllText(pathJson);
+            // Crea la tabella dal file JSON
+            List<ModuleType> tabella = JsonConvert.DeserializeObject<List<ModuleType>>(json);
+
+            // Finestra inizializzata Lazy<>
+            choseDevice = new(() => new ChoseDeviceWin(tabella, pathJsonSelIdx));
+            //choseDevice.Value.StartPosition = this.StartPosition;
+
+            if (choseDevice.Value.ShowDialog() == DialogResult.OK)
+            {
+                // Metti gli indici selezionati dentro una Lista
+                selectedIdxs = choseDevice.Value.SelectedItems;
+            }
+
+            // Converte la Lista in stringa JSON formattata
+            string jsonSelIdx = JsonConvert.SerializeObject(selectedIdxs, Formatting.Indented);
+
+            // Crea il file e salva il JSON
+            File.WriteAllText(pathJsonSelIdx, jsonSelIdx);
+
+            foreach (int e in selectedIdxs)
+            {
+                // Aggiunge i file md3 delle rispettive fotocamere
+                md3files.Add(tabella.ElementAt(e).FilePath);
+            }
+            // PROBLEMA: prima volta apri finestra ChoseDeviceWin da Settings si apre 2 volte--------------------------------------
+            choseDevice.Value.Close();
+            //System.Diagnostics.Debug.WriteLine(string.Join(", ", md3files));
+        }
+
+        private void StartDevice()
         {
             try
             {
@@ -109,44 +125,49 @@ namespace demo_winforms_csharp
 
 
                 // Initialize Nikon manager - Prova diversi file .md3
-                string md3file = "Type0001.md3";
+                //string md3file = "Type0001.md3";
 
                 NikonManager tempManager = null;
                 string usedFile = null;
 
-                try
+                foreach (var md3file in md3files)
                 {
-                    if (!System.IO.File.Exists(md3file))
+                    try
                     {
-                        MessageBox.Show($"File .md3 non trovato: {md3file}\nNon potrai utilizzare la fotocamera selezionata\n\nQuesto non dovrebbe succedere quindi reporta questo bug", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    }
+                        if (!System.IO.File.Exists(md3file))
+                        {
+                            MessageBox.Show($"File .md3 non trovato: {md3file}\nNon potrai utilizzare la fotocamera selezionata\n\nQuesto non dovrebbe succedere quindi reporta questo bug", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            continue;
+                        }
 
-                    tempManager = new NikonManager(md3file);
-                    usedFile = md3file;
+                        tempManager = new NikonManager(md3file);
+                        usedFile = md3file;
 
-                    //System.Diagnostics.Debug.WriteLine($"Manager creato con {md3file}. Attendendo un momento per il rilevamento...");
-                    System.Threading.Thread.Sleep(1000); // Aspetta 1 secondo
+                        //System.Diagnostics.Debug.WriteLine($"Manager creato con {md3file}. Attendendo un momento per il rilevamento...");
+                        System.Threading.Thread.Sleep(1000); // Aspetta 1 secondo
 
-                    if (tempManager.DeviceCount > 0)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"✓ Dispositivi trovati con {md3file}!");
+                        if (tempManager.DeviceCount > 0)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"✓ Dispositivi trovati con {md3file}!");
+                        }
+                        else
+                        {
+                            // far si che mandi a me in qualche modo il report del debug
+                            System.Diagnostics.Debug.WriteLine($"✗ Nessun dispositivo trovato con {md3file}, provo il prossimo...");
+                            tempManager.Shutdown();
+                            tempManager = null;
+                            break;
+                        }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        // far si che mandi a me in qualche modo il report del debug
-                        System.Diagnostics.Debug.WriteLine($"✗ Nessun dispositivo trovato con {md3file}, provo il prossimo...");
-                        tempManager.Shutdown();
-                        tempManager = null;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Qualcosa è andato storto.\n\nChiudi e riapri l'app o riavviala andando in...");
-                    if (tempManager != null)
-                    {
-                        try { tempManager.Shutdown(); } catch { }
-                        tempManager = null;
-                    }
+                        System.Diagnostics.Debug.WriteLine($"Qualcosa è andato storto.\n\nChiudi e riapri l'app o riavviala andando in...");
+                        if (tempManager != null)
+                        {
+                            try { tempManager.Shutdown(); } catch { }
+                            tempManager = null;
+                        }
+                    } 
                 }
 
                 if (tempManager == null)
@@ -215,7 +236,7 @@ namespace demo_winforms_csharp
         }
         private void Connect_btn_Click(object sender, EventArgs e)
         {
-            Start();
+            StartDevice();
         }
 
         protected override void OnClosing(CancelEventArgs e)
@@ -330,11 +351,23 @@ namespace demo_winforms_csharp
 
         void manager_DeviceRemoved(NikonManager sender, NikonDevice device)
         {
-            Debug.WriteLine("Dispositivo rimosso!");
+            if (IsDisposed || Disposing)
+                return;
+
+            if (InvokeRequired)
+            {
+                BeginInvoke((MethodInvoker)delegate
+                {
+                    manager_DeviceRemoved(sender, device);
+                });
+
+                return;
+            }
             this.device = null;
 
             // Stop live view timer
-            liveViewTimer.Stop();
+            if (liveViewTimer != null)
+                liveViewTimer.Stop();
 
             // Clear device name
             Camera_Lbl.Text = "No Camera";
@@ -758,7 +791,7 @@ namespace demo_winforms_csharp
             searchToolStripMenuItem.Text = string.Empty;
         }
 
-        #endregion
+        #endregion --------------------------------
 
         private void ISO_cmb_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -768,7 +801,6 @@ namespace demo_winforms_csharp
             device.SetEnum(eNkMAIDCapability.kNkMAIDCapability_Sensitivity, isoEnum);
         }
 
-
         private void Mode_cmb_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (device == null) return;
@@ -776,7 +808,6 @@ namespace demo_winforms_csharp
             modeEnum.Index = Mode_cmb.SelectedIndex;
             device.SetEnum(eNkMAIDCapability.kNkMAIDCapability_ExposureMode, modeEnum);
         }
-
 
         private void ISOAuto_btn_Click(object sender, EventArgs e)
         {

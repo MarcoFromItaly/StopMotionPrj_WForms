@@ -18,25 +18,29 @@ namespace demo_winforms_csharp
     {
         public List<int> SelectedItems { get; private set; } = new();
         List<ModuleType> tabella;
+        string pathJson;
 
-        public ChoseDeviceWin(List<ModuleType> tabellaJson)
+        public ChoseDeviceWin(List<ModuleType> tabellaJson, string path)
         {
             InitializeComponent();
             tabella = tabellaJson;
+            pathJson = path;
             Riempi_Win();
         }
 
         private void Riempi_Win()
         {
-
+            string json = File.ReadAllText(pathJson);
+            List<int> selectedIdxs = JsonConvert.DeserializeObject<List<int>>(json);
             foreach (ModuleType tb in tabella)
                 sceltaFotocamCheckList.Items.Add("Nikon " + tb.ToString());
+            foreach (int sel_idx in selectedIdxs)
+                sceltaFotocamCheckList.SetItemChecked(sel_idx,true);
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
             SelectedItems = sceltaFotocamCheckList.CheckedIndices.Cast<int>().ToList();
-            //.CheckedItems.Cast<object>().Select(item => item.ToString() ?? string.Empty).ToList();
         }
     }
 }

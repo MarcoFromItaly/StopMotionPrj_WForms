@@ -1,0 +1,95 @@
+====================================================================
+demo_winforms_csharp - SUGGERIMENTI DI MIGLIORAMENTO E RIORDINO
+nikoncswrapper v2.1 / src / demo_winforms_csharp  (24/11/2026)
+====================================================================
+
+A. BUG / INCOERENZE DA RISOLVERE PER PRIMI
+------------------------------------------
+1) saveDirectory inizializzato male in Form1.cs:
+     private string saveDirectory = "@\"..\Frames\"";
+   Le virgolette @\" sono incluse NEL VALORE della stringa: l'app crea
+   una cartella letteralmente chiamata "\"..\Frames\"" (o simile).
+   Correzione:  private string saveDirectory = "..\Frames";
+
+2) System.Text.Json incoerente e non usato:
+   - il .csproj riferisce System.Text.Json 9.0.0.0
+   - app.config fa binding redirect a 8.0.0.5
+   - il codice non lo usa affatto (si usa Newtonsoft.Json).
+   Azione: rimuovere il riferimento e il redirect, oppure allineare le
+   versioni se si intende migrare.
+
+3) Xabe.FFmpeg presente nei package ma l'handler del menu "File > mp4"
+   e' vuoto: implementare l'esportazione video (FFVideoCodec /
+   FFMediaSource su cartella frame + FPS del progetto) oppure rimuovere
+   il menu/package finche' non serve.
+
+4) ImageTimeline.cs e' compilato ma NON usato da Form1 (la timeline in
+   uso e' un FlowLayoutPanel con PictureBox). Integrare il controllo o
+   escluderlo dalla compilazione per evitare codice morto.
+
+5) FrameInfo.photo (Stream) e' ridondante: i byte JPEG sono gia' nel
+   file su disco indicato da Filename, e lo Stream viene serializzato
+   dentro il .freeSm gonfiandolo. Soluzione: rimuovere la proprieta' o
+   marcarla [JsonIgnore]; ricaricare l'immagine dal file quando serve
+   l'anteprima.
+
+B. ROBUSTEZZA
+-------------
+6) Salvataggio progetto: scrivere su file temporaneo e poi rinominare
+   (scrittura atomica), fare backup della versione precedente, e
+   validare al caricamento che ogni Filename esista ancora (avvisare
+   l'utente dei frame mancanti invece di fallire a metta').
+
+7) Timer (liveViewTimer, timerFPS): spegnerli e smaltirli in
+   OnFormClosed/OnFormClosing; oggi restano attivi se la form viene
+   chiusa durante lo scatto.
+
+8) Try/catch vuoti o generici (es. Methods.cs nei tentativi di lettura
+   capability, varie parti di Form1): almeno loggare l'eccezione in un
+   file/pannello; oggi gli errori silenziosi sono difficili da
+   diagnosticare. Il TODO in testa a Form1.cs ("eccezione se non
+   focus") va trasformato in gestione esplicita.
+
+9) Selezione macchina: il TODO "far scegliere all'utente che macchina
+   sta utilizzando e mettere di conseguenza il md3" si puo' realizzare
+   con un ComboBox nelle impostazioni + file di configurazione
+   (JSON/INI) che mappa modello -> percorso .md3, invece di hardcoded.
+
+C. RIORDINO STRUTTURALE
+-----------------------
+10) Form1.cs ha 720 righe: spezzare in classi parziali per responsabilita'
+    (Form1.Connection.cs, Form1.Capture.cs, Form1.Timeline.cs,
+    Form1.ProjectIO.cs, Form1.Replay.cs). Stesso contenuto compilato,
+    leggibilita' molto migliore.
+
+11) Properties/Methods.cs e Properties/Class1.cs non sono file standard:
+    spostare Methods.cs nella root (o cartella Utils/) e rinominare
+    Class1.cs in Models.cs (contiene StopMotionProject/FrameInfo).
+    "Class1" e un nome generato che non dice nulla.
+
+12) Usings inutili in Form1.cs da rimuovere: System.Data,
+    System.Runtime.InteropServices.ComTypes, System.Runtime.Remoting.Channels,
+    using static ...VisualStyleElement.TrackBar (quest'ultimo e' quasi
+    certo un errore di auto-complete di Visual Studio).
+
+13) .csproj: piattaforma predefinita x86 ma configurazioni Debug/Release
+    AnyCPU - uniformare. Con WinForms + SDK Nikon valutare se serve
+    davvero x86 (spesso i driver Nikon sono 32 bit: in tal caso fixare
+    Any CPU -> Prefer 32 bit in modo esplicito e commentare il motivo).
+
+14) Costanti magiche: 30 (fps live view), 1000/30, dimensioni anteprime,
+    percorsi cartelle -> raccoglierle in costanti o nel file di
+    configurazione.
+
+D. PICCOLI MIGLIORAMENTI UI/UX
+------------------------------
+15) Mostrare nella timeline lo stato di ogni frame (ok/mancante) e
+    permettere eliminazione/spostamento dei frame dal progetto.
+16) Barra di avanzamento durante l'esportazione mp4 (una volta
+    implementata, punto 3).
+17) Abilitare/disabilitare i comandi del menu in base allo stato
+    (nessun progetto caricato, nessuna camera collegata) invece di
+    gestirlo solo sui pulsanti.
+
+Priorita' consigliata: 1 -> 2 -> 5 -> 6/7 (robustezza) -> 10/11
+(riordino) -> resto.
