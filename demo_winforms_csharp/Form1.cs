@@ -45,6 +45,7 @@ namespace demo_winforms_csharp
         private Timer playbackTimer;
         private int currentIndex = 0;
         private bool isPlaying = false;
+        private bool isProjSaved = false;
 
 
 
@@ -82,7 +83,7 @@ namespace demo_winforms_csharp
                     timeline.CacheThumbHeight = 150;
                 };
             timeline.SelectionChanged += Timeline_SelectionChanged;
-            //timeline.KeyDown += Timeline_KeyDown;
+            timeline.KeyDown += Timeline_KeyDown;
         }
 
         #region initialize & Altro
@@ -387,8 +388,6 @@ namespace demo_winforms_csharp
 
         }
 
-        #endregion
-
         void liveViewTimer_Tick(object sender, EventArgs e)
         {
             // Get live view image
@@ -442,6 +441,8 @@ namespace demo_winforms_csharp
             // Re-enable buttons when the capture completes
             ToggleButtons(true);
         }
+
+        #endregion ----------------------------------------------------------------------------
 
         #region toggle enebled
         private void SetToolbarEnabled(bool enabled)
@@ -539,7 +540,6 @@ namespace demo_winforms_csharp
                         Created = DateTime.Now.ToString("f"),
                         Modified = DateTime.Now.ToString("f"),
                         FPS = (int)(FPS_nUD.Value),
-                       // CameraModel = device.Name,
                         Frames = framesPath
                     };
                 
@@ -551,6 +551,7 @@ namespace demo_winforms_csharp
                 }
                 catch { }
             }
+            isProjSaved = true;
         }
 
         private void importProject_MenuItem_Click(object sender, EventArgs e)

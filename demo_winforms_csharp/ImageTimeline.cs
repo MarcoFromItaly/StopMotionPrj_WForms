@@ -6,6 +6,8 @@ using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Linq;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
+
 public enum TimelineSortMode
 {
     ByName,        // per Caption (nome file senza estensione)
@@ -100,7 +102,7 @@ namespace demo_winforms_csharp
             this.TabStop = true;                   // entra nel tab order
 
             // default: poco spazio sotto le thumb perché le etichette sono nel tooltip
-            LabelHeight = 8;
+            LabelHeight = 5;
 
             // tooltip stile Windows
             _toolTip = new ToolTip();
@@ -165,17 +167,24 @@ namespace demo_winforms_csharp
 
         public void ZoomIn()
         {
-            int newW = Math.Min(ThumbWidth + 40, 400);
-            if (newW == ThumbWidth) return;
+            int newW = Math.Min(ThumbWidth + 10, 400);
+            int newH = Math.Min(ThumbHeight + 10, 400);
+
+            if (newW == ThumbWidth || newH == ThumbHeight || newW >= Width-25 || newH >= Height-25) return;
             ThumbWidth = newW;
+            ThumbHeight = newH;
             SortAndLayout();   // solo layout, niente rigenerazione bitmap
         }
 
         public void ZoomOut()
         {
-            int newW = Math.Max(ThumbWidth - 40, 40);
-            if (newW == ThumbWidth) return;
+            int newW = Math.Max(ThumbWidth - 10, 40);
+            int newH = Math.Min(ThumbHeight - 10, 400);
+
+
+            if (newW == ThumbWidth || newH == ThumbHeight || newW <= 40 || newH <= 40) return;
             ThumbWidth = newW;
+            ThumbHeight = newH;
             SortAndLayout();
         }
 
@@ -394,11 +403,14 @@ namespace demo_winforms_csharp
             }
             g.FillRectangle(_currentMarkerBrush, markerRect);
 
+            // lato del triangolo proporzionale allo zoom: 6 px a ThumbWidth=120
+            int t = Math.Max(4, (int)Math.Round((double)ThumbWidth / 20.0));
+
             var tri = new Point[]
             {
                 new Point(x + MarkerWidth, top - 1),
-                new Point(x + MarkerWidth + 6, top - 1),
-                new Point(x + MarkerWidth, top + 6)
+                new Point(x + MarkerWidth + t, top - 1),
+                new Point(x + MarkerWidth, top + t)
             };
             g.FillPolygon(_currentMarkerBrush, tri);
         }
@@ -416,10 +428,6 @@ namespace demo_winforms_csharp
 
                 // aggiorna il testo del tooltip con le info dell'item
                 _toolTip.SetToolTip(this, hit != null ? FormatItemInfo(hit) : "");
-                /*if(hit != null)
-                    System.Diagnostics.Debug.WriteLine(hit);
-                else
-                    System.Diagnostics.Debug.WriteLine("null");*/
 
                 Invalidate();
             }

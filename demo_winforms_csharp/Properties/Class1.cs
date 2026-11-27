@@ -25,7 +25,6 @@ namespace demo_winforms_csharp.Properties
         public string Modified { get; set; }
         public List<string> Frames { get; set; }
         public int FPS { get; set; }
-        public string CameraModel { get; set; }
     }
 
     public class ModuleType
