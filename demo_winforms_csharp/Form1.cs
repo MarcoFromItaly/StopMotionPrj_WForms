@@ -46,7 +46,6 @@ namespace demo_winforms_csharp
         private int currentIndex = 0;
         private bool isPlaying = false;
 
-        List<FrameInfo> frames = new List<FrameInfo>();
 
 
         public Form1()
@@ -54,10 +53,10 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            //ChoseDevice();
+            ChoseDevice();
 
 
-            //StartDevice();
+            StartDevice();
         }
 
         private void InitializeOtherComponent()
@@ -386,8 +385,6 @@ namespace demo_winforms_csharp
             // Disable buttons
             ToggleButtons(false);
 
-            // Clear live view picture
-            Fotocamera_PB.Image = null;
         }
 
         #endregion
@@ -422,116 +419,21 @@ namespace demo_winforms_csharp
                 string filename = "frame_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".jpg";
                 string fpath = Path.Combine(folder, filename);
 
-            #region salva buffer old
-            /*try
+
+            // Salva buffer su disco
+            using (FileStream fs = new FileStream(fpath, FileMode.Create, FileAccess.Write))
             {
-               
-                // Salva l'immagine usando il buffer
-                byte[] buffer = image.Buffer;
-                //eccezione sollevata
-                using (FileStream fs = new FileStream(fpath, FileMode.Create, FileAccess.Write))
-                {
-                    fs.Write(buffer, 0, buffer.Length);
-                }
-
-                // Mostra l'immagine nel PictureBox principale
-                using (var stream = new MemoryStream(buffer))
-                {
-                    Fotocamera_PB.Image = Image.FromStream(stream);
-                }
-
-                // Aggiungi la miniatura alla timeline
-                PictureBox thumb = new PictureBox
-                {
-                    Image = Image.FromFile(fpath),
-                    Width = 80,
-                    Height = 60,
-                    SizeMode = PictureBoxSizeMode.Zoom,
-                    Margin = new Padding(2),
-                    Tag = fpath
-                };
-
-                // Aggiungo evento per il click
-                thumb.Click += PictureBox_Click;
-
-                TimeLine_fLP.Controls.Add(thumb);
-
-
-
+                fs.Write(image.Buffer, 0, image.Buffer.Length);
             }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Errore nel salvataggio immagine: " + ex.Message);
-            }*/
-
-
-            #endregion
 
 
             using (var stream = new MemoryStream(image.Buffer))
             {
                 Fotocamera_PB.Image = Image.FromStream(stream);
 
-                // Aggiungi la miniatura alla timeline
-                PictureBox thumb = new PictureBox
-                {
-                    Image = Image.FromStream(stream),
-                    Width = 80,
-                    Height = 60,
-                    SizeMode = PictureBoxSizeMode.Zoom,
-                    Margin = new Padding(2),
-                    Tag = fpath
-                };
+                timeline.AddFromPath(fpath);
 
-                frames.Add(new FrameInfo                                                        ///frames add
-                {
-                    Filename = fpath,
-                    Note = "" // puoi aggiungere note in seguito
-                });
-
-                // Aggiungo evento per il click
-                thumb.Click += PictureBox_Click;
-                thumb.MouseClick += PictureBox_MouseClick;
-
-                //TimeLine_fLP.Controls.Add(thumb);
-            }
-            using (FileStream fs = new FileStream(fpath, FileMode.Create, FileAccess.Write))
-            {
-                fs.Write(image.Buffer, 0, image.Buffer.Length);
-            }
-        }
-
-        private void PictureBox_Click(object sender, EventArgs e)
-        {
-            if (sender is PictureBox clickedPic)
-            {
-                string percorso = clickedPic.Tag?.ToString();
-                ///Debug.WriteLine($"Hai cliccato su: {percorso}");
-
-                // Evidenzia il frame selezionato
-                foreach (Control ctrl in timeline.Controls)
-                {
-                    if (ctrl is PictureBox pic)
-                    {
-                        pic.BorderStyle = BorderStyle.None;
-                        //pic.BackColor=TimeLine_fLP.BackColor;
-                    }
-                }
-
-                clickedPic.BorderStyle = BorderStyle.Fixed3D; // Ancora da decidere
-                ///clickedPic.BackColor = Color.White; 
-
-                // Copio immagine da fLP a PictureBox
-                Fotocamera_PB.Image=clickedPic.Image;
-            }
-        }
-
-        void PictureBox_MouseClick(object sender, MouseEventArgs e)
-        {
-            if (e.Button == MouseButtons.Right)
-            {
-                contextMenuStrip1.PointToClient(e.Location);
-                contextMenuStrip1.Show();
+                GoToFrame(timeline.Items.Count - 1);
             }
         }
 
@@ -585,7 +487,7 @@ namespace demo_winforms_csharp
             }
         }
 
-        private void button_toggleliveview_Click(object sender, EventArgs e)
+        private void button_toggleLiveView_Click(object sender, EventArgs e)
         {
             if (device == null)
             {
@@ -599,7 +501,7 @@ namespace demo_winforms_csharp
                 // 1) Recuperare in modo sicuro l'ultimo elemento della lista 'frames'.
                 // 2) Se non esiste (lista vuota) o il campo Filename è null, impostare ImageLocation a null.
                 // 3) Altrimenti impostare ImageLocation al valore di Filename.
-                Fotocamera_PB.ImageLocation = frames.LastOrDefault()?.Filename;
+                //Fotocamera_PB.ImageLocation = frames.LastOrDefault()?.Filename;
 
                 LiveView_Btn.Text = "Attiva LiveView";
             }
@@ -611,37 +513,22 @@ namespace demo_winforms_csharp
             }
             
         }
-
-        /// <summary>
-        /// Strip Menu Item
-        /// </summary>
         
-        #region ToolStripMenuItem
+        #region ToolStripMenuItem ----------------------------------------------------------------
+
         private void saveProject_MenuItem_Click(object sender, EventArgs e)
         {
             saveFileDialog1.Filter = "Directory Project | *.freeSm"; 
             saveFileDialog1.InitialDirectory = "D:\\Projects";
 
 
-            foreach (Control ctrl in timeline.Controls)
-            {
-                if (ctrl is PictureBox pic && pic.Tag is string path)
-                {
-                    frames.Add(new FrameInfo                                                        ///frames add
-                    {
-                        Filename = Path.GetFileName(pic.Tag.ToString()),
-                        Note = "" // puoi aggiungere note in seguito
-                    });
-                }
-            }
-
             if (saveFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 Directory.CreateDirectory(saveFileDialog1.FileName);
                 List<string> framesPath = new List<string>();
-                foreach ( FrameInfo frame in frames)
+                foreach (TimelineItem frame in timeline.Items)
                 {
-                    framesPath.Add(frame.Filename);
+                    framesPath.Add(frame.ImagePath);
                 }
 
                 try
@@ -680,32 +567,13 @@ namespace demo_winforms_csharp
 
             foreach(string frame in progetto.Frames)
             {
-                PictureBox thumb = new PictureBox
-                {
-                    Image = Image.FromFile(frame),
-                    Width = 80,
-                    Height = 60,
-                    SizeMode = PictureBoxSizeMode.Zoom,
-                    Margin = new Padding(2),
-                    Tag = frame
-                };
 
-
-                frames.Add(new FrameInfo                                                        ///frames add
-                {
-                    Filename = frame,
-                    Note = "" // puoi aggiungere note in seguito
-                });
-
-                // Aggiungo evento per il click
-                thumb.Click += PictureBox_Click;
-                thumb.MouseClick += PictureBox_MouseClick;
-
-                //TimeLine_fLP.Controls.Add(thumb);
+                timeline.AddFromPath(frame);
             }
 
             FPS_nUD.Value = progetto.FPS;
 
+            GoToFrame(timeline.Items.Count - 1);
 
         }
 
@@ -919,20 +787,20 @@ namespace demo_winforms_csharp
 
         #endregion
 
-        private void timerFPS_Tick(object sender, EventArgs e)
+        /*private void timerFPS_Tick(object sender, EventArgs e)
         {
-            if (frames.Count < 0) return;
+            if (timeline.Items.Count < 0) return;
             timerFPS.Interval = 1000 / ((int)FPS_nUD.Value);
 
-            Fotocamera_PB.Image = Image.FromFile(frames[idx].Filename);
+            Fotocamera_PB.Image = Image.FromFile(timeline.Items[idx].ImagePath);
             
             idx++;
 
-            if(idx >= frames.Count)
+            if(idx >= timeline.Items.Count)
             {
                 idx = 0;
             }
-        }
+        }*/
 
         private void Focus_btn_Click(object sender, EventArgs e)
         {

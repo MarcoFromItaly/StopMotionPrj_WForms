@@ -28,13 +28,6 @@ namespace demo_winforms_csharp.Properties
         public string CameraModel { get; set; }
     }
 
-    public class FrameInfo
-    {
-        public string Filename { get; set; }
-        public string Note { get; set; }
-    }
-
-
     public class ModuleType
     {
         [JsonProperty("file")]

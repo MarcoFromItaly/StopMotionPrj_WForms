@@ -123,7 +123,7 @@ namespace demo_winforms_csharp
             this.LiveView_Btn.TabIndex = 4;
             this.LiveView_Btn.Text = "Attiva LiveView";
             this.LiveView_Btn.UseVisualStyleBackColor = true;
-            this.LiveView_Btn.Click += new System.EventHandler(this.button_toggleliveview_Click);
+            this.LiveView_Btn.Click += new System.EventHandler(this.button_toggleLiveView_Click);
             // 
             // FPS_nUD
             // 
@@ -277,7 +277,7 @@ namespace demo_winforms_csharp
             // 
             // timerFPS
             // 
-            this.timerFPS.Tick += new System.EventHandler(this.timerFPS_Tick);
+            //this.timerFPS.Tick += new System.EventHandler(this.timerFPS_Tick);
             // 
             // Focus_btn
             // 
