@@ -41,6 +41,7 @@ namespace demo_winforms_csharp
         private string pathJsonSelIdx = "sel_idx.json";
         private List<string> md3files = new();
         private List<int> selectedIdxs = new();
+        private List<ModuleType> tabella = new();
         private Lazy<ChoseDeviceWin> choseDevice = null;
         private Timer playbackTimer;
         private int currentIndex = 0;
@@ -54,9 +55,14 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            string json = File.ReadAllText(pathJsonSelIdx);
-            var progetto = JsonConvert.DeserializeObject<List<string>>(json);
-            if (progetto.Count == 0)
+            string jsonSelIdx = File.ReadAllText(pathJsonSelIdx);
+            var fileSelIdx = JsonConvert.DeserializeObject<List<int>>(jsonSelIdx);
+            // Legge tutto il file JSON
+            string json = File.ReadAllText(pathJson);
+            // Crea la tabella dal file JSON
+            tabella = JsonConvert.DeserializeObject<List<ModuleType>>(json);
+            selectedIdxs = fileSelIdx;
+            if (fileSelIdx.Count == 0)
                 ChoseDevice();
 
             StartDevice();
@@ -89,10 +95,6 @@ namespace demo_winforms_csharp
         #region initialize & Altro
         public void ChoseDevice()
         {
-            // Legge tutto il file JSON
-            string json = File.ReadAllText(pathJson);
-            // Crea la tabella dal file JSON
-            List<ModuleType> tabella = JsonConvert.DeserializeObject<List<ModuleType>>(json);
 
             // Finestra inizializzata Lazy<>
             choseDevice = new(() => new ChoseDeviceWin(tabella, pathJsonSelIdx));
@@ -110,11 +112,8 @@ namespace demo_winforms_csharp
             // Crea il file e salva il JSON
             File.WriteAllText(pathJsonSelIdx, jsonSelIdx);
 
-            foreach (int e in selectedIdxs)
-            {
-                // Aggiunge i file md3 delle rispettive fotocamere
-                md3files.Add(tabella.ElementAt(e).FilePath);
-            }
+
+            
             //System.Diagnostics.Debug.WriteLine(string.Join(", ", md3files));
         }
 
@@ -131,8 +130,11 @@ namespace demo_winforms_csharp
                 liveViewTimer.Interval = 1000 / 30;
 
 
-                // Initialize Nikon manager - Prova diversi file .md3
-                //string md3file = "Type0001.md3";
+                foreach (int e in selectedIdxs)
+                {
+                    // Aggiunge i file md3 delle rispettive fotocamere
+                    md3files.Add(tabella.ElementAt(e).FilePath);
+                }
 
                 NikonManager tempManager = null;
                 string usedFile = null;
