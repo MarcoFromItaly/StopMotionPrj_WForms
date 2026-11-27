@@ -42,6 +42,9 @@ namespace demo_winforms_csharp
         private List<string> md3files = new();
         private List<int> selectedIdxs = new();
         private Lazy<ChoseDeviceWin> choseDevice = null;
+        private Timer playbackTimer;
+        private int currentIndex = 0;
+        private bool isPlaying = false;
 
         List<FrameInfo> frames = new List<FrameInfo>();
 
@@ -51,33 +54,37 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            ChoseDevice();
+            //ChoseDevice();
 
 
-            StartDevice();
+            //StartDevice();
         }
 
         private void InitializeOtherComponent()
         {
+            // timer playback
+            playbackTimer = new Timer();
+            UpdateTimerInterval();
+            playbackTimer.Tick += PlaybackTimer_Tick;
+
             // timeline
             if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
-                timeline = new ImageTimeline
                 {
-                    Dock = DockStyle.Fill,
-                    ThumbWidth = 120,
-                    ThumbHeight = 80
-                };
+                    timeline.ThumbWidth = 120;
+                    timeline.ThumbHeight = 80;
+                }
             else if (RuntimeInformation.ProcessArchitecture == Architecture.X86)
-                timeline = new ImageTimeline
                 {
-                    Dock = DockStyle.Fill,
-                    ThumbWidth = 120,
-                    ThumbHeight = 80,
-                    CacheThumbWidth = 200,    // <-- più piccolo = meno memoria
-                    CacheThumbHeight = 150
+                    timeline.ThumbWidth = 120;
+                    timeline.ThumbHeight = 80;
+                    timeline.CacheThumbWidth = 200;    // <-- più piccolo = meno memoria
+                    timeline.CacheThumbHeight = 150;
                 };
+            timeline.SelectionChanged += Timeline_SelectionChanged;
+            //timeline.KeyDown += Timeline_KeyDown;
         }
 
+        #region initialize & Altro
         public void ChoseDevice()
         {
             // Legge tutto il file JSON
@@ -234,6 +241,7 @@ namespace demo_winforms_csharp
                 Debug.WriteLine($"Errore durante l'inizializzazione del NikonManager: {ex.Message}\n{ex.StackTrace}");
             }
         }
+
         private void Connect_btn_Click(object sender, EventArgs e)
         {
             StartDevice();
@@ -382,7 +390,7 @@ namespace demo_winforms_csharp
             Fotocamera_PB.Image = null;
         }
 
-        
+        #endregion
 
         void liveViewTimer_Tick(object sender, EventArgs e)
         {
@@ -527,11 +535,21 @@ namespace demo_winforms_csharp
             }
         }
 
-
         void device_CaptureComplete(NikonDevice sender, int data)
         {
             // Re-enable buttons when the capture completes
             ToggleButtons(true);
+        }
+
+        #region toggle enebled
+        private void SetToolbarEnabled(bool enabled)
+        {
+            menuStrip1.Enabled = enabled;
+            //btnZoomIn.Enabled = enabled;
+            //btnZoomOut.Enabled = enabled;
+            //btnClear.Enabled = enabled;
+            PlayPause_btn.Enabled = enabled;
+            FPS_nUD.Enabled = enabled;
         }
 
         void ToggleButtons(bool enabled)
@@ -543,6 +561,8 @@ namespace demo_winforms_csharp
             this.ISOAuto_btn.Enabled = enabled;
             this.Focus_btn.Enabled = enabled;
         }
+
+        #endregion
 
         private void button_capture_Click(object sender, EventArgs e)
         {
@@ -595,7 +615,8 @@ namespace demo_winforms_csharp
         /// <summary>
         /// Strip Menu Item
         /// </summary>
-
+        
+        #region ToolStripMenuItem
         private void saveProject_MenuItem_Click(object sender, EventArgs e)
         {
             saveFileDialog1.Filter = "Directory Project | *.freeSm"; 
@@ -645,8 +666,6 @@ namespace demo_winforms_csharp
             }
         }
 
-        #region ToolStripMenuItem
-
         private void importProject_MenuItem_Click(object sender, EventArgs e)
         {
             using var dlg = new FolderBrowserDialog();
@@ -690,7 +709,7 @@ namespace demo_winforms_csharp
 
         }
 
-        private void importPhoto_MenuItem_Click(object sender, EventArgs e)
+        private async void importPhoto_MenuItem_Click(object sender, EventArgs e)
         {
             openFileDialog1.Filter = "File jpg | *.jpg";
             openFileDialog1.InitialDirectory = @"C:\Users\Marco\Documents\SDK Nikon D700\nikoncswrapper_v2.1\src\demo_winforms_csharp\bin\Frames";
@@ -700,6 +719,7 @@ namespace demo_winforms_csharp
             {
                 Photos = openFileDialog1.FileNames;
             }
+            /*
             for (int i = 0; i < Photos.Length; i++)
             {
                 string photo = Photos[i];
@@ -725,7 +745,7 @@ namespace demo_winforms_csharp
                 thumb.MouseClick += PictureBox_MouseClick;
 
                 //TimeLine_fLP.Controls.Add(thumb);
-            }
+            }*/
 
             /*
             using var dlg = new FolderBrowserDialog();
@@ -737,36 +757,39 @@ namespace demo_winforms_csharp
                             f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
                             f.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase))
                 .ToArray();
+            */
+            
 
             StopPlayback();
             SetToolbarEnabled(false);
-            lblInfo.Text = $"Caricamento 0/{files.Length}...";
+            //lblInfo.Text = $"Caricamento 0/{files.Length}...";
 
             // IMPORTANTE: BeginUpdate prima di Clear, così Clear non invalidate (niente UI ops)
             timeline.BeginUpdate();
-            timeline.Clear();
+            //timeline.Clear();
 
             // Progress<T> cattura il SynchronizationContext del thread UI:
             // il callback Report() viene eseguito sul thread UI
-            var progress = new Progress<int>(p =>
+            /*var progress = new Progress<int>(p =>
             {
                 lblInfo.Text = $"Caricamento {p}/{files.Length}...";
                 lblInfo.Refresh();   // forza il ridisegno immediato della label
             });
             var progressInt = (IProgress<int>)progress;
+            */
 
             // Lavoro pesante su thread in background: il thread UI è libero di ridipingere
             await Task.Run(() =>
             {
                 int loaded = 0;
-                foreach (var f in files)
+                foreach (var f in Photos)
                 {
                     // AddFromPath dentro BeginUpdate è sicuro su background:
                     // non tocca UI (_inBatch=true), fa solo IO + creazione Bitmap
                     timeline.AddFromPath(f);
                     loaded++;
-                    if (loaded % 10 == 0 || loaded == files.Length)
-                        progressInt.Report(loaded);
+                    //if (loaded % 10 == 0 || loaded == files.Length)
+                        //progressInt.Report(loaded);
                 }
             });
 
@@ -780,11 +803,10 @@ namespace demo_winforms_csharp
                 timeline.ScrollTo(timeline.Items[0]);
             }
 
-            lblInfo.Text = $"Caricate {files.Length} immagini";
+            //lblInfo.Text = $"Caricate {files.Length} immagini";
             SetToolbarEnabled(true);
-            */
+            
         }
-
 
         private void searchToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -828,19 +850,74 @@ namespace demo_winforms_csharp
             mtds.TestAllCapabilities(device);
         }
 
+        #region playback ----
+
         private void PlayPause_btn_Click(object sender, EventArgs e)
         {
-            if (timerFPS.Enabled)
+            if (timeline.Items.Count == 0)
             {
-                timerFPS.Stop();
-                PlayPause_btn.Text = "Play";
+                MessageBox.Show("Carica prima delle immagini.", "Avviso",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (isPlaying) StopPlayback();
+            else StartPlayback();
+        }
+
+        private void StartPlayback()
+        {
+            if (timeline.Items.Count == 0) return;
+            isPlaying = true;
+            PlayPause_btn.Text = "Pause";
+            UpdateTimerInterval();
+            playbackTimer.Start();
+        }
+
+        private void StopPlayback()
+        {
+            isPlaying = false;
+            PlayPause_btn.Text = "Play";
+            playbackTimer.Stop();
+        }
+
+        private void UpdateTimerInterval()
+        {
+            int fps = Math.Max(1, (int)FPS_nUD.Value);
+            playbackTimer.Interval = (int)Math.Round(1000.0 / fps);
+        }
+
+        private void NudFps_ValueChanged(object sender, EventArgs e)
+        {
+            // aggiorna l'intervallo "a caldo" senza fermare il playback
+            if (isPlaying)
+            {
+                playbackTimer.Stop();
+                UpdateTimerInterval();
+                playbackTimer.Start();
             }
             else
             {
-                timerFPS.Start();
-                PlayPause_btn.Text = "Pause";
+                UpdateTimerInterval();
             }
         }
+
+        private void PlaybackTimer_Tick(object sender, EventArgs e)
+        {
+            if (timeline.Items.Count == 0)
+            {
+                StopPlayback();
+                return;
+            }
+
+            // avanza di uno e loopa alla fine
+            currentIndex = (currentIndex + 1) % timeline.Items.Count;
+            var item = timeline.Items[currentIndex];
+            timeline.Select(item);
+            timeline.ScrollTo(item);   // tiene la thumb selezionata visibile
+        }
+
+        #endregion
 
         private void timerFPS_Tick(object sender, EventArgs e)
         {
@@ -881,5 +958,69 @@ namespace demo_winforms_csharp
             settings.Show();
         }
 
+        #region selezione ----
+
+        private void Timeline_SelectionChanged(object sender, EventArgs e)
+        {
+            var sel = timeline.SelectedItem;
+            if (sel == null)
+            {
+                //lblInfo.Text = "Nessuna selezione";
+                return;
+            }
+
+            Fotocamera_PB.ImageLocation = sel.ImagePath;
+            //lblInfo.Text = $"{sel.Timestamp:dd/MM/yyyy HH:mm:ss} - {sel.Caption}  |  file: {sel.Tag}";
+
+            // se l'utente clicca manualmente durante il playback, sincronizza l'indice
+            int idx = timeline.IndexOf(sel);
+            if (idx >= 0) currentIndex = idx;
+        }
+
+        private void GoToFrame(int index)
+        {
+            if (timeline.Items.Count == 0) return;
+            if (index < 0) index = 0;
+            if (index >= timeline.Items.Count) index = timeline.Items.Count - 1;
+
+            currentIndex = index;
+            var item = timeline.Items[currentIndex];
+            timeline.Select(item);
+            timeline.ScrollTo(item);
+        }
+
+        private void Timeline_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (timeline.Items.Count == 0) return;
+
+            switch (e.KeyCode)
+            {
+                case Keys.Left:
+                    GoToFrame(currentIndex - 1);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+
+                case Keys.Right:
+                    GoToFrame(currentIndex + 1);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+
+                case Keys.Home:
+                    GoToFrame(0);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+
+                case Keys.End:
+                    GoToFrame(timeline.Items.Count - 1);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+            }
+
+        }
+        #endregion
     }
 }

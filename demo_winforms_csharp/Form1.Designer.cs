@@ -413,12 +413,12 @@ namespace demo_winforms_csharp
             this.timeline.CacheThumbWidth = 400;
             this.timeline.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.timeline.LabelHeight = 36;
-            this.timeline.Location = new System.Drawing.Point(12, 303);
+            this.timeline.Location = new System.Drawing.Point(12, 294);
             this.timeline.MarkerColor = System.Drawing.Color.Red;
             this.timeline.MarkerWidth = 3;
             this.timeline.Name = "timeline";
             this.timeline.PreserveAspect = true;
-            this.timeline.Size = new System.Drawing.Size(413, 100);
+            this.timeline.Size = new System.Drawing.Size(413, 134);
             this.timeline.SortMode = TimelineSortMode.ByName;
             this.timeline.Spacing = 4;
             this.timeline.TabIndex = 26;

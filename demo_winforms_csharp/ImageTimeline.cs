@@ -42,6 +42,8 @@ namespace demo_winforms_csharp
         private TimelineItem _hovered;
         private bool _inBatch;
 
+        private ToolTip _toolTip;
+
         public TimelineSortMode SortMode { get; set; } = TimelineSortMode.ByName;
 
         // dimensioni
@@ -96,7 +98,20 @@ namespace demo_winforms_csharp
                 ControlStyles.ResizeRedraw |
                 ControlStyles.Selectable, true);   // riceve il focus
             this.TabStop = true;                   // entra nel tab order
+
+            // default: poco spazio sotto le thumb perché le etichette sono nel tooltip
+            LabelHeight = 8;
+
+            // tooltip stile Windows
+            _toolTip = new ToolTip();
+            _toolTip.InitialDelay = 300;   // ms prima di apparire al primo hover
+            _toolTip.ReshowDelay = 150;   // ms quando si sposta tra item diversi
+            _toolTip.AutoPopDelay = int.MaxValue; // ms di permanenza (lascialo lungo)
+            _toolTip.ShowAlways = true;
+            _toolTip.OwnerDraw = false; // false = stile nativo Windows
         }
+
+
 
         // ---- API ----
 
@@ -328,14 +343,16 @@ namespace demo_winforms_csharp
             bool sel = ReferenceEquals(it, _selected);
             bool hov = ReferenceEquals(it, _hovered);
 
+            // ombra
             g.FillRectangle(_shadowBrush,
                 it.ThumbRect.X + 2, it.ThumbRect.Y + 2,
                 it.ThumbRect.Width, it.ThumbRect.Height);
 
+            // miniatura o placeholder
             if (it.Thumbnail != null)
             {
                 g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                // fit dentro ThumbRect preservando aspect ratio
+                g.FillRectangle(Brushes.Black, it.ThumbRect);
                 double scale = Math.Min(
                     it.ThumbRect.Width / (double)it.Thumbnail.Width,
                     it.ThumbRect.Height / (double)it.Thumbnail.Height);
@@ -348,20 +365,11 @@ namespace demo_winforms_csharp
             else
             {
                 g.FillRectangle(_thumbFallbackBrush, it.ThumbRect);
+                //EnsureThumbnailLoaded(it);   // versione eager: GenerateThumbnail è già stato chiamato in AddFromPath; in lazy serve
             }
 
+            // bordo
             g.DrawRectangle(sel ? _selPen : (hov ? _hoverPen : _normPen), it.ThumbRect);
-
-            g.DrawString(it.Timestamp.ToString("HH:mm:ss"), this.Font, _timeBrush, it.LabelRect, _labelFormat);
-
-            var dateRect = new Rectangle(it.LabelRect.X, it.LabelRect.Y + 14, it.LabelRect.Width, 16);
-            g.DrawString(it.Timestamp.ToString("dd/MM/yy"), _smallFont, _dateBrush, dateRect, _labelFormat);
-
-            if (!string.IsNullOrEmpty(it.Caption))
-            {
-                var capRect = new Rectangle(it.LabelRect.X, it.LabelRect.Y + 26, it.LabelRect.Width, 14);
-                g.DrawString(it.Caption, _smallFont, _dateBrush, capRect, _labelFormat);
-            }
         }
 
         private void DrawMarker(Graphics g, Rectangle clip)
@@ -399,12 +407,20 @@ namespace demo_winforms_csharp
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            var p = ScreenToVirtual(e.Location);
-            var hit = HitTest(p);
-            if (hit != _hovered)
-            {
-                _hovered = hit;
+            var p = ScreenToVirtual(e.Location);    // {p} prende pos del mouse
+            var hit = HitTest(p);                   // {hit} determina il tipo di ciò che sta guardando (se non guarda nulla {return null})
+            if (hit != _hovered)                    // controlla se hit è diverso da _hovered(inizialmente null, poi = hit)
+            {                                                                                           //
+                _hovered = hit;                                                                        //-> cambia valore 
                 this.Cursor = hit != null ? Cursors.Hand : Cursors.Default;
+
+                // aggiorna il testo del tooltip con le info dell'item
+                _toolTip.SetToolTip(this, hit != null ? FormatItemInfo(hit) : "");
+                /*if(hit != null)
+                    System.Diagnostics.Debug.WriteLine(hit);
+                else
+                    System.Diagnostics.Debug.WriteLine("null");*/
+
                 Invalidate();
             }
             base.OnMouseMove(e);
@@ -414,6 +430,7 @@ namespace demo_winforms_csharp
         {
             _hovered = null;
             this.Cursor = Cursors.Default;
+            _toolTip.SetToolTip(this, "");
             Invalidate();
             base.OnMouseLeave(e);
         }
@@ -471,6 +488,18 @@ namespace demo_winforms_csharp
             => new Point(screen.X - this.AutoScrollPosition.X,
                          screen.Y - this.AutoScrollPosition.Y);
 
+        private static string FormatItemInfo(TimelineItem it)
+        {
+            var lines = new System.Collections.Generic.List<string>
+            {
+                $"Data: {it.Timestamp:dd/MM/yyyy HH:mm:ss}",
+                $"Nome: {it.Caption ?? "(nessun caption)"}"
+            };
+            if (it.Tag != null)
+                lines.Add($"File: {it.Tag}");
+            return string.Join(Environment.NewLine, lines);
+        }
+
         private TimelineItem HitTest(Point p)
             => _items.Find(it => it.ThumbRect.Contains(p));   // Find invece di FirstOrDefault con LINQ
 
@@ -495,6 +524,7 @@ namespace demo_winforms_csharp
                 _normPen.Dispose();
                 _labelFormat.Dispose();
                 _smallFont.Dispose();
+                _toolTip?.Dispose();
             }
             base.Dispose(disposing);
         }
