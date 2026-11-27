@@ -53,11 +53,10 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            StreamReader sr = new StreamReader(pathJsonSelIdx);
-            int fill = sr.Read();
-            if (fill == -1)
+            string json = File.ReadAllText(pathJsonSelIdx);
+            var progetto = JsonConvert.DeserializeObject<List<string>>(json);
+            if (progetto.Count == 0)
                 ChoseDevice();
-            sr.Close();
 
             StartDevice();
         }
@@ -96,7 +95,7 @@ namespace demo_winforms_csharp
 
             // Finestra inizializzata Lazy<>
             choseDevice = new(() => new ChoseDeviceWin(tabella, pathJsonSelIdx));
-            //choseDevice.Value.StartPosition = this.StartPosition;
+            choseDevice.Value.StartPosition = FormStartPosition.CenterScreen;
 
             if (choseDevice.Value.ShowDialog() == DialogResult.OK)
             {
@@ -115,8 +114,6 @@ namespace demo_winforms_csharp
                 // Aggiunge i file md3 delle rispettive fotocamere
                 md3files.Add(tabella.ElementAt(e).FilePath);
             }
-            // PROBLEMA: prima volta apri finestra ChoseDeviceWin da Settings si apre 2 volte--------------------------------------
-            choseDevice.Value.Close();
             //System.Diagnostics.Debug.WriteLine(string.Join(", ", md3files));
         }
 
@@ -566,7 +563,7 @@ namespace demo_winforms_csharp
                 .Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
 
             string json = File.ReadAllText(file.First());
-                var progetto = JsonConvert.DeserializeObject<StopMotionProject>(json);
+            var progetto = JsonConvert.DeserializeObject<StopMotionProject>(json);
 
             timeline.Clear();
 
@@ -750,20 +747,6 @@ namespace demo_winforms_csharp
 
         #endregion
 
-        /*private void timerFPS_Tick(object sender, EventArgs e)
-        {
-            if (timeline.Items.Count < 0) return;
-            timerFPS.Interval = 1000 / ((int)FPS_nUD.Value);
-
-            Fotocamera_PB.Image = Image.FromFile(timeline.Items[idx].ImagePath);
-            
-            idx++;
-
-            if(idx >= timeline.Items.Count)
-            {
-                idx = 0;
-            }
-        }*/
 
         private void Focus_btn_Click(object sender, EventArgs e)
         {
@@ -786,6 +769,7 @@ namespace demo_winforms_csharp
         private void preferences_MenuItem_Click(object sender, EventArgs e)
         {
             Settings settings = new Settings();
+            settings.StartPosition = FormStartPosition.CenterScreen;
             settings.Show();
         }
 
