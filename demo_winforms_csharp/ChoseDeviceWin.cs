@@ -16,6 +16,7 @@ namespace demo_winforms_csharp
 {
     public partial class ChoseDeviceWin : Form
     {
+        public bool isItemsChecked {  get; set; }
         public List<int> SelectedItems { get; private set; } = new();
         List<ModuleType> tabella;
         string pathJson;

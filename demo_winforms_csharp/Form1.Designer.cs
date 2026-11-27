@@ -52,7 +52,6 @@ namespace demo_winforms_csharp
             this.ReportCapabilities_btn = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.PlayPause_btn = new System.Windows.Forms.Button();
-            this.timerFPS = new System.Windows.Forms.Timer(this.components);
             this.Focus_btn = new System.Windows.Forms.Button();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.ciaoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -147,6 +146,7 @@ namespace demo_winforms_csharp
             0,
             0,
             0});
+            this.FPS_nUD.ValueChanged += new System.EventHandler(this.NudFps_ValueChanged);
             // 
             // FPS_Lbl
             // 
@@ -274,10 +274,6 @@ namespace demo_winforms_csharp
             this.PlayPause_btn.Text = "Play";
             this.PlayPause_btn.UseVisualStyleBackColor = true;
             this.PlayPause_btn.Click += new System.EventHandler(this.PlayPause_btn_Click);
-            // 
-            // timerFPS
-            // 
-            //this.timerFPS.Tick += new System.EventHandler(this.timerFPS_Tick);
             // 
             // Focus_btn
             // 
@@ -491,7 +487,6 @@ namespace demo_winforms_csharp
         private System.Windows.Forms.Button ReportCapabilities_btn;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button PlayPause_btn;
-        private System.Windows.Forms.Timer timerFPS;
         private System.Windows.Forms.Button Focus_btn;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
         private System.Windows.Forms.ToolStripMenuItem ciaoToolStripMenuItem;

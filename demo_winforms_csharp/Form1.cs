@@ -53,8 +53,11 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            ChoseDevice();
-
+            StreamReader sr = new StreamReader(pathJsonSelIdx);
+            int fill = sr.Read();
+            if (fill == -1)
+                ChoseDevice();
+            sr.Close();
 
             StartDevice();
         }
@@ -539,7 +542,7 @@ namespace demo_winforms_csharp
                         Created = DateTime.Now.ToString("f"),
                         Modified = DateTime.Now.ToString("f"),
                         FPS = (int)(FPS_nUD.Value),
-                        CameraModel = device.Name,
+                       // CameraModel = device.Name,
                         Frames = framesPath
                     };
                 
@@ -565,9 +568,10 @@ namespace demo_winforms_csharp
             string json = File.ReadAllText(file.First());
                 var progetto = JsonConvert.DeserializeObject<StopMotionProject>(json);
 
+            timeline.Clear();
+
             foreach(string frame in progetto.Frames)
             {
-
                 timeline.AddFromPath(frame);
             }
 
@@ -587,46 +591,6 @@ namespace demo_winforms_csharp
             {
                 Photos = openFileDialog1.FileNames;
             }
-            /*
-            for (int i = 0; i < Photos.Length; i++)
-            {
-                string photo = Photos[i];
-                PictureBox thumb = new PictureBox
-                {
-                    Image = Image.FromFile(photo),
-                    Width = 80,
-                    Height = 60,
-                    SizeMode = PictureBoxSizeMode.Zoom,
-                    Margin = new Padding(2),
-                    Tag = photo
-                };
-
-
-                frames.Add(new FrameInfo                                                        ///frames add
-                {
-                    Filename = photo,
-                    Note = "" // puoi aggiungere note in seguito
-                });
-
-                // Aggiungo evento per il click
-                thumb.Click += PictureBox_Click;
-                thumb.MouseClick += PictureBox_MouseClick;
-
-                //TimeLine_fLP.Controls.Add(thumb);
-            }*/
-
-            /*
-            using var dlg = new FolderBrowserDialog();
-            if (dlg.ShowDialog() != DialogResult.OK) return;
-
-            var files = Directory.GetFiles(dlg.SelectedPath, "*.*")
-                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-                            f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                            f.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-            */
-            
 
             StopPlayback();
             SetToolbarEnabled(false);
@@ -634,7 +598,6 @@ namespace demo_winforms_csharp
 
             // IMPORTANTE: BeginUpdate prima di Clear, così Clear non invalidate (niente UI ops)
             timeline.BeginUpdate();
-            //timeline.Clear();
 
             // Progress<T> cattura il SynchronizationContext del thread UI:
             // il callback Report() viene eseguito sul thread UI
