@@ -409,6 +409,7 @@ namespace demo_winforms_csharp
             this.timeline.CacheThumbHeight = 300;
             this.timeline.CacheThumbWidth = 400;
             this.timeline.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.timeline.LabelHeight = 5;
             this.timeline.Location = new System.Drawing.Point(12, 294);
             this.timeline.MarkerColor = System.Drawing.Color.Red;
             this.timeline.MarkerWidth = 3;

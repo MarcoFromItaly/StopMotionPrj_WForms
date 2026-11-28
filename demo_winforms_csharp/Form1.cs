@@ -14,9 +14,9 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Runtime.Remoting.Channels;
 using System.Text;
-//using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
 using Xabe.FFmpeg;
 
 
@@ -34,7 +34,7 @@ namespace demo_winforms_csharp
         private NikonDevice device;
         private Timer liveViewTimer;
         private int batteryLevel = 0;
-        private int idx = 0;
+        //private int idx = 0;
         private string saveFramesDirectory = @"..\Frames";
         private string saveSettingsDirectory = @"..\Settings";
         private string pathJson = "tabella_md3_Nikon.json";
@@ -55,15 +55,14 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
-            string jsonSelIdx = File.ReadAllText(pathJsonSelIdx);
-            var fileSelIdx = JsonConvert.DeserializeObject<List<int>>(jsonSelIdx);
-            // Legge tutto il file JSON
-            string json = File.ReadAllText(pathJson);
-            // Crea la tabella dal file JSON
-            tabella = JsonConvert.DeserializeObject<List<ModuleType>>(json);
-            selectedIdxs = fileSelIdx;
-            if (fileSelIdx.Count == 0)
-                ChoseDevice();
+            // percorso dove hai messo ffmpeg.exe (scaricato da https://ffmpeg.org/download.html)
+            // opzione tipica: sottocartella "ffmpeg" dentro bin\Debug del progetto
+            string ffmpegDir = Path.Combine(Application.StartupPath, "ffmpeg");
+            if (!Directory.Exists(ffmpegDir))
+                ffmpegDir = @"C:\ffmpeg\bin";     // fallback: installazione globale
+            FFmpeg.SetExecutablesPath(ffmpegDir);
+
+            CanOpenDevice();
 
             StartDevice();
         }
@@ -93,6 +92,20 @@ namespace demo_winforms_csharp
         }
 
         #region initialize & Altro
+
+        public void CanOpenDevice()
+        {
+            string jsonSelIdx = File.ReadAllText(pathJsonSelIdx);
+            var fileSelIdx = JsonConvert.DeserializeObject<List<int>>(jsonSelIdx);
+            // Legge tutto il file JSON
+            string json = File.ReadAllText(pathJson);
+            // Crea la tabella dal file JSON
+            tabella = JsonConvert.DeserializeObject<List<ModuleType>>(json);
+            selectedIdxs = fileSelIdx;
+            if (fileSelIdx.Count == 0)
+                ChoseDevice();
+        }
+
         public void ChoseDevice()
         {
 
@@ -284,6 +297,12 @@ namespace demo_winforms_csharp
                 try { manager.Shutdown(); } catch { }
                 manager = null;
             }
+
+            if(timeline != null)
+                foreach(var item in timeline.Items)
+                {
+                    File.Delete(item.ImagePath);
+                }
 
             base.OnClosing(e);
         }
@@ -529,11 +548,28 @@ namespace demo_winforms_csharp
             {
                 Directory.CreateDirectory(saveFileDialog1.FileName);
                 List<string> framesPath = new List<string>();
+                int i = 0;
                 foreach (TimelineItem frame in timeline.Items)
                 {
+                    // rinomina e copia sulla nuova dir
+                    string name = "frame_" + i.ToString() + Path.GetExtension(frame.ImagePath);
+                    Directory.CreateDirectory(saveFileDialog1.FileName + @"\Frames\");
+                    string destination = saveFileDialog1.FileName + @"\Frames\" + name;
+                    File.Copy(frame.ImagePath, destination, true);
+
+                    // cancello il file di prima
+                    File.Delete(frame.ImagePath);
+
+                    // modifica il path nella lista
+                    frame.ImagePath = saveFileDialog1.FileName + name;
+
+                    // aggiungo alla lista
                     framesPath.Add(frame.ImagePath);
+                    i++;
                 }
 
+
+                //crea file di salvataggio json
                 try
                 {
                     var progetto = new StopMotionProject
@@ -552,6 +588,7 @@ namespace demo_winforms_csharp
                     File.WriteAllText(saveFileDialog1.FileName + @"/save.json", jsonString);
                 }
                 catch { }
+
             }
             isProjSaved = true;
         }
@@ -579,17 +616,41 @@ namespace demo_winforms_csharp
 
             GoToFrame(timeline.Items.Count - 1);
 
+            //saveFramesDirectory= Path.GetDirectoryName();
+
         }
 
         private async void importPhoto_MenuItem_Click(object sender, EventArgs e)
         {
-            openFileDialog1.Filter = "File jpg | *.jpg";
+            openFileDialog1.Filter =
+                "Tutti i file immagine|*.jpg;*.jpeg;*.png;*.gif;*.bmp;*.tiff;*.tif;*.webp;*.ico;*.svg;*.heic;*.heif|" +
+                "JPEG (*.jpg;*.jpeg)|*.jpg;*.jpeg|" +
+                "PNG (*.png)|*.png|" +
+                "WebP (*.webp)|*.webp|" +
+                "GIF (*.gif)|*.gif|" +
+                "Bitmap (*.bmp)|*.bmp|" +
+                "TIFF (*.tiff;*.tif)|*.tiff;*.tif|" +
+                "Icone (*.ico)|*.ico|" +
+                "SVG (*.svg)|*.svg|" +
+                "HEIC/HEIF (*.heic;*.heif)|*.heic;*.heif|" +
+                "Tutti i file (*.*)|*.*";
             openFileDialog1.InitialDirectory = @"C:\Users\Marco\Documents\SDK Nikon D700\nikoncswrapper_v2.1\src\demo_winforms_csharp\bin\Frames";
             openFileDialog1.Multiselect = true;
             string[] Photos = { };
+            
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 Photos = openFileDialog1.FileNames;
+            }
+            for (int i = 0; i < Photos.Count();i++)
+            {
+                /// si rinominano i file 
+                string name = @"\frame_" + i.ToString() + Path.GetExtension(Photos[i]);
+                string destination = saveFramesDirectory + name;
+                File.Copy(Photos[i], destination, true);
+                Photos[i] = destination;
+                /// si spostano in cartella saveFramesDirectory oppure
+                /// se isProjSaved=true cambia cartella in quella del progetto
             }
 
             StopPlayback();
@@ -615,6 +676,8 @@ namespace demo_winforms_csharp
                 int loaded = 0;
                 foreach (var f in Photos)
                 {
+
+
                     // AddFromPath dentro BeginUpdate è sicuro su background:
                     // non tocca UI (_inBatch=true), fa solo IO + creazione Bitmap
                     timeline.AddFromPath(f);
@@ -759,13 +822,107 @@ namespace demo_winforms_csharp
             }
         }
 
-        private void mp4ToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void mp4ToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            saveFileDialog1.Filter = "Video | *.mp4";
-
-            if(saveFileDialog1.ShowDialog() == DialogResult.OK)
+            if (timeline.Items.Count == 0)
             {
+                MessageBox.Show("Timeline vuota.", "Export",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
+            using var sfd = new SaveFileDialog
+            {
+                Filter = "MP4 video|*.mp4|Tutti i file|*.*",
+                FileName = "timeline_export.mp4"
+            };
+            if (sfd.ShowDialog(this) != DialogResult.OK) return;
+
+            string outputPath = sfd.FileName;
+            int fps = (int)FPS_nUD.Value;
+
+            SetToolbarEnabled(false);
+            //lblInfo.Text = "Preparazione frame...";
+
+            string tmpDir = null;
+            try
+            {
+                // 1) copia i file originali in una cartella temporanea con nomi sequenziali
+                tmpDir = Path.Combine(Path.GetTempPath(), "tl_export_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(tmpDir);
+
+                var inputFiles = new List<string>();
+                for (int i = 0; i < timeline.Items.Count; i++)
+                {
+                    var it = timeline.Items[i];
+                    string src = it.Tag?.ToString() ?? it.ImagePath;
+                    if (string.IsNullOrEmpty(src) || !File.Exists(src)) continue;
+                    string dst = Path.Combine(tmpDir, $"frame_{i:D5}.jpg");
+                    File.Copy(src, dst, overwrite: true);
+                    inputFiles.Add(dst);
+                }
+
+                if (inputFiles.Count == 0)
+                {
+                    MessageBox.Show("Nessuna immagine valida da esportare.", "Export");
+                    return;
+                }
+
+                // 2) costruisci la conversione con Xabe
+                string inputPattern = Path.Combine(tmpDir, "frame_%05d.jpg");
+
+                var conversion = FFmpeg.Conversions.New()       // <-- New(), non NewConversion()
+                    .AddParameter($"-framerate {fps}", ParameterPosition.PreInput)
+                    .AddParameter($"-i \"{inputPattern}\"", ParameterPosition.PreInput)
+                    .AddParameter("-c:v libx264", ParameterPosition.PostInput)
+                    .AddParameter("-pix_fmt yuv420p", ParameterPosition.PostInput)
+                    .AddParameter("-vsync vfr", ParameterPosition.PostInput)
+                    .SetOutput(outputPath)
+                    .SetOverwriteOutput(true);                   // sovrascrive se il file esiste già
+
+                // 3) progress callback
+                conversion.OnProgress += (s, args) =>
+                {
+                    this.Invoke((MethodInvoker)(() =>
+                    {
+                        //lblInfo.Text = $"Export: {args.Duration.TotalSeconds:F1}s / {args.TotalLength.TotalSeconds:F1}s  ({args.Percent}%)";
+                    }));
+                };
+
+                // 4) avvia (async, attendi il risultato)
+                //lblInfo.Text = "Conversione in corso...";
+                IConversionResult result = await conversion.Start();
+
+                MessageBox.Show(
+                    $"Video salvato in:\n{outputPath}\n\nDurata: {result.Duration.TotalSeconds:F1} s",
+                    "Export completato",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("FFmpeg"))
+            {
+                MessageBox.Show(
+                    "FFmpeg non trovato.\nImposta il percorso corretto con FFmpeg.SetExecutablesPath(...).",
+                    "Errore FFmpeg",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Errore durante l'export:\n{ex.Message}", "Export fallito",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // cleanup file temporanei
+                if (tmpDir != null && Directory.Exists(tmpDir))
+                {
+                    try { Directory.Delete(tmpDir, recursive: true); } catch { }
+                }
+                SetToolbarEnabled(true);
+                /*lblInfo.Text = timeline.SelectedItem != null
+                    ? $"{timeline.SelectedItem.Caption}  -  {timeline.SelectedItem.Timestamp:dd/MM/yyyy HH:mm:ss}"
+                    : "";*/
             }
         }
 
