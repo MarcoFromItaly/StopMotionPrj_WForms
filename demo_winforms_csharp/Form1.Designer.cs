@@ -453,7 +453,7 @@ namespace demo_winforms_csharp
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "Form1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "test_App";
+            this.Text = "App StopMotion";
             ((System.ComponentModel.ISupportInitialize)(this.Watch_Dir_fSW)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Fotocamera_PB)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.FPS_nUD)).EndInit();

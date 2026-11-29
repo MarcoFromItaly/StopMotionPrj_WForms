@@ -34,7 +34,7 @@ namespace demo_winforms_csharp
         private NikonDevice device;
         private Timer liveViewTimer;
         private int batteryLevel = 0;
-        //private int idx = 0;
+        private int idx = 0;
         private string saveFramesDirectory = @"..\Frames";
         private string saveSettingsDirectory = @"..\Settings";
         private string pathJson = "tabella_md3_Nikon.json";
@@ -436,7 +436,7 @@ namespace demo_winforms_csharp
                 string folder = saveFramesDirectory;
                 Directory.CreateDirectory(folder);
 
-                string filename = "frame_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".jpg";
+                string filename = "frame_" + idx.ToString() + ".jpg";
                 string fpath = Path.Combine(folder, filename);
 
 
@@ -540,57 +540,91 @@ namespace demo_winforms_csharp
 
         private void saveProject_MenuItem_Click(object sender, EventArgs e)
         {
-            saveFileDialog1.Filter = "Directory Project | *.freeSm"; 
-            saveFileDialog1.InitialDirectory = "D:\\Projects";
-
-
-            if (saveFileDialog1.ShowDialog() == DialogResult.OK)
+            List<string> framesPath = new List<string>();
+            if (!isProjSaved)
             {
-                Directory.CreateDirectory(saveFileDialog1.FileName);
-                List<string> framesPath = new List<string>();
-                int i = 0;
-                foreach (TimelineItem frame in timeline.Items)
+
+                saveFileDialog1.Filter = "Directory Project | *.freeSm";
+                saveFileDialog1.InitialDirectory = "D:\\Projects";
+
+
+                if (saveFileDialog1.ShowDialog() == DialogResult.OK)
                 {
-                    // rinomina e copia sulla nuova dir
-                    string name = "frame_" + i.ToString() + Path.GetExtension(frame.ImagePath);
-                    Directory.CreateDirectory(saveFileDialog1.FileName + @"\Frames\");
-                    string destination = saveFileDialog1.FileName + @"\Frames\" + name;
-                    File.Copy(frame.ImagePath, destination, true);
+                    Directory.CreateDirectory(saveFileDialog1.FileName);
+                    int i = 0;
+                    foreach (TimelineItem frame in timeline.Items)
+                    {
+                        // rinomina e copia sulla nuova dir
+                        string name = "frame_" + i.ToString("D5") + Path.GetExtension(frame.ImagePath);
+                        Directory.CreateDirectory(saveFileDialog1.FileName + @"\Frames\");
+                        string destination = saveFileDialog1.FileName + @"\Frames\" + name;
+                        File.Copy(frame.ImagePath, destination, true);
 
-                    // cancello il file di prima
-                    File.Delete(frame.ImagePath);
+                        // cancello il file di prima
+                        File.Delete(frame.ImagePath);
 
-                    // modifica il path nella lista
-                    frame.ImagePath = saveFileDialog1.FileName + name;
+                        // modifica il path nella lista
+                        frame.ImagePath = saveFileDialog1.FileName + @"\Frames\" + name;
 
-                    // aggiungo alla lista
-                    framesPath.Add(frame.ImagePath);
-                    i++;
+                        // aggiungo alla lista
+                        framesPath.Add(frame.ImagePath);
+                        i++;
+                    }
+
+
+                    //crea file di salvataggio json
+                    try
+                    {
+                        var progetto = new StopMotionProject
+                        {
+                            ProjectName = Path.GetFileName(saveFileDialog1.FileName),
+                            Created = DateTime.Now.ToString("f"),
+                            Modified = DateTime.Now.ToString("f"),
+                            FPS = (int)(FPS_nUD.Value),
+                            Frames = framesPath
+                        };
+
+                        this.Text = progetto.ProjectName + " | " + progetto.Modified;
+                        NameProj_TS.Text = progetto.ProjectName;
+
+
+                        string jsonString = JsonConvert.SerializeObject(progetto, Formatting.Indented);
+                        File.WriteAllText(saveFileDialog1.FileName + @"/save.json", jsonString);
+                    }
+                    catch { }
+
                 }
 
-
+                saveFramesDirectory = Path.GetDirectoryName(saveFileDialog1.FileName + @"\Frames\");
+                isProjSaved = true;
+            }
+            else
+            {
+                foreach (TimelineItem frame in timeline.Items)
+                {
+                    // aggiungo alla lista
+                    framesPath.Add(frame.ImagePath);
+                }
                 //crea file di salvataggio json
                 try
                 {
-                    var progetto = new StopMotionProject
-                    {
-                        ProjectName = Path.GetFileName(saveFileDialog1.FileName),
-                        Created = DateTime.Now.ToString("f"),
-                        Modified = DateTime.Now.ToString("f"),
-                        FPS = (int)(FPS_nUD.Value),
-                        Frames = framesPath
-                    };
-                
+                    string saveFile = @"/save.json";
+                    string json = File.ReadAllText(saveFile);
+                    var progetto = JsonConvert.DeserializeObject<StopMotionProject>(json);
 
-                    saveFramesDirectory = Path.GetDirectoryName(saveFileDialog1.FileName);
+
+                    progetto.ProjectName = Path.GetFileName(saveFileDialog1.FileName);
+                    progetto.Modified = DateTime.Now.ToString("f");
+                    progetto.FPS = (int)(FPS_nUD.Value);
+                    progetto.Frames = framesPath;
+
+
 
                     string jsonString = JsonConvert.SerializeObject(progetto, Formatting.Indented);
-                    File.WriteAllText(saveFileDialog1.FileName + @"/save.json", jsonString);
+                    File.WriteAllText(saveFileDialog1.FileName + saveFile, jsonString);
                 }
                 catch { }
-
             }
-            isProjSaved = true;
         }
 
         private void importProject_MenuItem_Click(object sender, EventArgs e)
@@ -616,7 +650,9 @@ namespace demo_winforms_csharp
 
             GoToFrame(timeline.Items.Count - 1);
 
-            //saveFramesDirectory= Path.GetDirectoryName();
+            saveFramesDirectory= Path.GetDirectoryName(dlg.SelectedPath + @"\Frames\");
+            this.Text = progetto.ProjectName +" | "+ progetto.Modified;
+            NameProj_TS.Text = progetto.ProjectName;
 
         }
 
@@ -642,13 +678,14 @@ namespace demo_winforms_csharp
             {
                 Photos = openFileDialog1.FileNames;
             }
-            for (int i = 0; i < Photos.Count();i++)
+            for (int i = 0; i < Photos.Count(); i++)
             {
                 /// si rinominano i file 
-                string name = @"\frame_" + i.ToString() + Path.GetExtension(Photos[i]);
+                string name = @"\frame_" + idx.ToString("D5") + Path.GetExtension(Photos[i]);
                 string destination = saveFramesDirectory + name;
                 File.Copy(Photos[i], destination, true);
                 Photos[i] = destination;
+                idx++;
                 /// si spostano in cartella saveFramesDirectory oppure
                 /// se isProjSaved=true cambia cartella in quella del progetto
             }
