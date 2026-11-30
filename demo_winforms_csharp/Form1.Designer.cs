@@ -70,11 +70,15 @@ namespace demo_winforms_csharp
             this.NameProj_TS = new System.Windows.Forms.ToolStripTextBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.timeline = new demo_winforms_csharp.ImageTimeline();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.panel2 = new System.Windows.Forms.Panel();
             ((System.ComponentModel.ISupportInitialize)(this.Watch_Dir_fSW)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Fotocamera_PB)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.FPS_nUD)).BeginInit();
             this.contextMenuStrip1.SuspendLayout();
             this.menuStrip1.SuspendLayout();
+            this.panel1.SuspendLayout();
+            this.panel2.SuspendLayout();
             this.SuspendLayout();
             // 
             // Watch_Dir_fSW
@@ -85,10 +89,11 @@ namespace demo_winforms_csharp
             // Fotocamera_PB
             // 
             this.Fotocamera_PB.BackColor = System.Drawing.SystemColors.ControlDark;
-            this.Fotocamera_PB.Location = new System.Drawing.Point(12, 44);
+            this.Fotocamera_PB.Dock = System.Windows.Forms.DockStyle.Top;
+            this.Fotocamera_PB.Location = new System.Drawing.Point(0, 0);
             this.Fotocamera_PB.Margin = new System.Windows.Forms.Padding(2);
             this.Fotocamera_PB.Name = "Fotocamera_PB";
-            this.Fotocamera_PB.Size = new System.Drawing.Size(413, 245);
+            this.Fotocamera_PB.Size = new System.Drawing.Size(465, 269);
             this.Fotocamera_PB.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.Fotocamera_PB.TabIndex = 0;
             this.Fotocamera_PB.TabStop = false;
@@ -162,7 +167,7 @@ namespace demo_winforms_csharp
             // Batteria_Lbl
             // 
             this.Batteria_Lbl.AutoSize = true;
-            this.Batteria_Lbl.Location = new System.Drawing.Point(1095, 44);
+            this.Batteria_Lbl.Location = new System.Drawing.Point(1095, 49);
             this.Batteria_Lbl.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.Batteria_Lbl.Name = "Batteria_Lbl";
             this.Batteria_Lbl.Size = new System.Drawing.Size(49, 13);
@@ -248,9 +253,10 @@ namespace demo_winforms_csharp
             // 
             // ReportCapabilities_btn
             // 
-            this.ReportCapabilities_btn.Location = new System.Drawing.Point(859, 58);
+            this.ReportCapabilities_btn.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.ReportCapabilities_btn.Location = new System.Drawing.Point(0, 21);
             this.ReportCapabilities_btn.Name = "ReportCapabilities_btn";
-            this.ReportCapabilities_btn.Size = new System.Drawing.Size(102, 22);
+            this.ReportCapabilities_btn.Size = new System.Drawing.Size(200, 79);
             this.ReportCapabilities_btn.TabIndex = 22;
             this.ReportCapabilities_btn.Text = "Cartella :     D:\\Projects\\VisualStudio2022\\Stop_Motion_App\\nikoncswrapper_v2.1\\s" +
     "rc\\demo_winforms_csharp\\bin\\Debug\\Reports";
@@ -260,7 +266,7 @@ namespace demo_winforms_csharp
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(856, 42);
+            this.label1.Location = new System.Drawing.Point(3, 5);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(95, 13);
             this.label1.TabIndex = 23;
@@ -408,14 +414,15 @@ namespace demo_winforms_csharp
             this.timeline.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(32)))), ((int)(((byte)(36)))));
             this.timeline.CacheThumbHeight = 300;
             this.timeline.CacheThumbWidth = 400;
+            this.timeline.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.timeline.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.timeline.LabelHeight = 5;
-            this.timeline.Location = new System.Drawing.Point(12, 294);
+            this.timeline.Location = new System.Drawing.Point(0, 285);
             this.timeline.MarkerColor = System.Drawing.Color.Red;
             this.timeline.MarkerWidth = 3;
             this.timeline.Name = "timeline";
             this.timeline.PreserveAspect = true;
-            this.timeline.Size = new System.Drawing.Size(413, 181);
+            this.timeline.Size = new System.Drawing.Size(465, 181);
             this.timeline.SortMode = TimelineSortMode.ByName;
             this.timeline.Spacing = 4;
             this.timeline.TabIndex = 26;
@@ -423,17 +430,34 @@ namespace demo_winforms_csharp
             this.timeline.ThumbHeight = 80;
             this.timeline.ThumbWidth = 120;
             // 
+            // panel1
+            // 
+            this.panel1.Controls.Add(this.label1);
+            this.panel1.Controls.Add(this.ReportCapabilities_btn);
+            this.panel1.Location = new System.Drawing.Point(852, 44);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(200, 100);
+            this.panel1.TabIndex = 27;
+            // 
+            // panel2
+            // 
+            this.panel2.Controls.Add(this.Fotocamera_PB);
+            this.panel2.Controls.Add(this.timeline);
+            this.panel2.Location = new System.Drawing.Point(12, 44);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(465, 466);
+            this.panel2.TabIndex = 28;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
             this.ClientSize = new System.Drawing.Size(1183, 787);
-            this.Controls.Add(this.timeline);
+            this.Controls.Add(this.panel2);
+            this.Controls.Add(this.panel1);
             this.Controls.Add(this.Focus_btn);
             this.Controls.Add(this.PlayPause_btn);
-            this.Controls.Add(this.label1);
-            this.Controls.Add(this.ReportCapabilities_btn);
             this.Controls.Add(this.Connect_btn);
             this.Controls.Add(this.Mode_cmb);
             this.Controls.Add(this.Mode_lbl);
@@ -448,7 +472,6 @@ namespace demo_winforms_csharp
             this.Controls.Add(this.LiveView_Btn);
             this.Controls.Add(this.Camera_Lbl);
             this.Controls.Add(this.Photo_Btn);
-            this.Controls.Add(this.Fotocamera_PB);
             this.MainMenuStrip = this.menuStrip1;
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "Form1";
@@ -460,6 +483,9 @@ namespace demo_winforms_csharp
             this.contextMenuStrip1.ResumeLayout(false);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
+            this.panel1.ResumeLayout(false);
+            this.panel1.PerformLayout();
+            this.panel2.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -505,7 +531,9 @@ namespace demo_winforms_csharp
         private System.Windows.Forms.ToolStripMenuItem viewToolStripMenuItem;
         private System.Windows.Forms.ToolStripTextBox searchToolStripMenuItem;
         private System.Windows.Forms.ToolStripTextBox NameProj_TS;
-        private ImageTimeline timeline;
+        private demo_winforms_csharp.ImageTimeline timeline;
+        private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.Panel panel1;
     }
 }
 

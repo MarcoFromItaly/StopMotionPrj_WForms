@@ -6,14 +6,14 @@ using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Linq;
 using System.Windows.Forms;
-using System.Runtime.InteropServices;
 
 public enum TimelineSortMode
 {
     ByName,        // per Caption (nome file senza estensione)
     ByTimestamp,   // per data/ora
-    ByTag          // per Tag (path completo, utile se vuoi ordinare cartella + nome)
-} 
+    ByTag,         // per Tag (path completo, utile se vuoi ordinare cartella + nome)
+    Manual         // per quando utente modifica ordine
+}
 
 namespace demo_winforms_csharp
 {
@@ -39,14 +39,32 @@ namespace demo_winforms_csharp
 
     public class ImageTimeline : Panel
     {
-        private readonly List<TimelineItem> _items = new();
-        private TimelineItem _selected;
-        private TimelineItem _hovered;
-        private bool _inBatch;
+        private readonly List<TimelineItem> _items = new(); //lista delle miniature delle immagini
+        private TimelineItem _hovered;      // dice su quale item è posizionato il mouse
+        private bool _inBatch; 
 
         private ToolTip _toolTip;
 
+        // --- multi-selezione ---
+        private readonly List<TimelineItem> _selectedItems = new List<TimelineItem>();
+        private TimelineItem _anchorItem = null;   // anchor per Shift+click
+
+        // menu tasto destro
+        private ContextMenuStrip _ctxMenu;
+        private ToolStripMenuItem _removeMenuItem;
+        private ToolStripMenuItem _duplicateMenuItem;
+        private ToolStripMenuItem _duplicateMoreTimesMenuItem;
+
         public TimelineSortMode SortMode { get; set; } = TimelineSortMode.ByName;
+
+        // --- drag-reorder interno ---
+        private bool _isDragging = false;
+        private Point _dragStartScreen;
+        private TimelineItem _dragOriginItem = null;   // item su cui è partito il drag
+        private int _insertionIndex = -1;              // -1 = nessun marker visibile
+        private readonly HashSet<TimelineItem> _draggedSet = new();  // snapshot al momento dell'avvio drag
+        private Timer _autoScrollTimer;
+        private int _autoScrollDir = 0;                // -1 sx, +1 dx, 0 fermo
 
         // dimensioni
         public int ThumbWidth { get; set; } = 120;
@@ -66,24 +84,30 @@ namespace demo_winforms_csharp
 
         // cache oggetti GDI (riusati ad ogni paint)
         private readonly Brush _shadowBrush = new SolidBrush(Color.FromArgb(60, 0, 0, 0));
-        private readonly Brush _thumbFallbackBrush = Brushes.DimGray;
+        private readonly Brush _thumbFallbackBrush = new SolidBrush(Color.DimGray);
+        // colori per il testo sotto la miniatura che ho deciso di non fare vedere
         private readonly Brush _timeBrush = new SolidBrush(Color.White);
         private readonly Brush _dateBrush = new SolidBrush(Color.Silver);
-        private readonly Brush _markerBrush;          // creato da MarkerColor, vedi UpdateMarkerBrush
         private readonly StringFormat _labelFormat = new StringFormat
         {
             Alignment = StringAlignment.Center,
             Trimming = StringTrimming.EllipsisCharacter
         };
+
         private readonly Pen _selPen = new Pen(Color.DodgerBlue, 3);
         private readonly Pen _hoverPen = new Pen(Color.White, 2);
         private readonly Pen _normPen = new Pen(Color.Gray, 1);
+        private readonly Pen _selMultiPen = new Pen(Color.DodgerBlue, 2);
+        private readonly Pen _dragMarkerPen = new Pen(Color.White, 4);
+
         private readonly Font _smallFont;
 
         private Brush _currentMarkerBrush = new SolidBrush(Color.Red);
 
+        // --- proprietà pubbliche ---
         public IReadOnlyList<TimelineItem> Items => _items;
-        public TimelineItem SelectedItem => _selected;
+        public TimelineItem SelectedItem { get; private set; }
+        public IReadOnlyList<TimelineItem> SelectedItems => _selectedItems;
 
         public event EventHandler SelectionChanged;
 
@@ -102,22 +126,34 @@ namespace demo_winforms_csharp
             this.TabStop = true;                   // entra nel tab order
 
             // default: poco spazio sotto le thumb perché le etichette sono nel tooltip
-            LabelHeight = 5;
+            LabelHeight = 8;
 
             // tooltip stile Windows
             _toolTip = new ToolTip();
             _toolTip.InitialDelay = 300;   // ms prima di apparire al primo hover
-            _toolTip.ReshowDelay = 150;   // ms quando si sposta tra item diversi
+            _toolTip.ReshowDelay = 150;    // ms quando si sposta tra item diversi
             _toolTip.AutoPopDelay = int.MaxValue; // ms di permanenza (lascialo lungo)
             _toolTip.ShowAlways = true;
             _toolTip.OwnerDraw = false; // false = stile nativo Windows
+
+            // menu contestuale (tasto dx)
+            _ctxMenu = new ContextMenuStrip();
+            _removeMenuItem = new ToolStripMenuItem("Rimuovi immagine");
+            _removeMenuItem.Click += (s, e) => RemoveSelectedItems();
+            _duplicateMenuItem = new ToolStripMenuItem("duplica immagine");
+            _duplicateMenuItem.Click += (s, e) => DuplicateItem();
+            _duplicateMoreTimesMenuItem = new ToolStripMenuItem("duplica tot volte immagine");
+            _duplicateMoreTimesMenuItem.Click += (s, e) => DuplicateItem(false);
+            _ctxMenu.Items.Add(_removeMenuItem);
+            
+            // timer auto-scroll per drag ai bordi
+            _autoScrollTimer = new Timer();
+            _autoScrollTimer.Interval = 30;   // ~33 fps
+            _autoScrollTimer.Tick += AutoScrollTimer_Tick;
         }
-
-
 
         // ---- API ----
 
-        // batch: evita relayout multipli quando carichi tante immagini
         public void BeginUpdate() => _inBatch = true;
         public void EndUpdate()
         {
@@ -129,9 +165,6 @@ namespace demo_winforms_csharp
         {
             SortAndLayout();
         }
-        // poi all'esterno della classe
-        //timeline.SortMode = TimelineSortMode.ByTimestamp;
-        //timeline.Resort();
 
         public void AddItem(TimelineItem item)
         {
@@ -152,8 +185,15 @@ namespace demo_winforms_csharp
 
         public void RemoveItem(TimelineItem item)
         {
+            if (item == null) return;
             _items.Remove(item);
-            item?.Dispose();
+            _selectedItems.Remove(item);
+            _draggedSet.Remove(item);
+            if (ReferenceEquals(_anchorItem, item)) _anchorItem = null;
+            if (ReferenceEquals(SelectedItem, item))
+                SelectedItem = _selectedItems.Count > 0 ? _selectedItems[0] : null;
+            item.Dispose();
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
             if (!_inBatch) SortAndLayout();
         }
 
@@ -161,16 +201,20 @@ namespace demo_winforms_csharp
         {
             foreach (var it in _items) it.Dispose();
             _items.Clear();
-            _selected = null;
+            _selectedItems.Clear();
+            _draggedSet.Clear();
+            _anchorItem = null;
+            SelectedItem = null;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
             if (!_inBatch) SortAndLayout();
         }
 
         public void ZoomIn()
         {
-            int newW = Math.Min(ThumbWidth + 10, 400);
-            int newH = Math.Min(ThumbHeight + 10, 400);
+            int newW = Math.Min(ThumbWidth + 40, 400);
+            int newH = Math.Min(ThumbHeight + 40, 400);
 
-            if (newW == ThumbWidth || newH == ThumbHeight || newW >= Width-25 || newH >= Height-25) return;
+            if (newW == ThumbWidth || newH == ThumbHeight || newW >= Width || newH >= Height) return;
             ThumbWidth = newW;
             ThumbHeight = newH;
             SortAndLayout();   // solo layout, niente rigenerazione bitmap
@@ -178,11 +222,10 @@ namespace demo_winforms_csharp
 
         public void ZoomOut()
         {
-            int newW = Math.Max(ThumbWidth - 10, 40);
-            int newH = Math.Min(ThumbHeight - 10, 400);
+            int newW = Math.Max(ThumbWidth - 40, 40);
+            int newH = Math.Max(ThumbHeight - 40, 40);
 
-
-            if (newW == ThumbWidth || newH == ThumbHeight || newW <= 40 || newH <= 40) return;
+            if (newW == ThumbWidth || newH == ThumbHeight) return;
             ThumbWidth = newW;
             ThumbHeight = newH;
             SortAndLayout();
@@ -192,7 +235,6 @@ namespace demo_winforms_csharp
         {
             if (w == ThumbWidth && h == ThumbHeight) return;
 
-            // se la nuova misura supera la cache, allora sì rigenera (upgrade qualità)
             bool needRegen = (w > CacheThumbWidth || h > CacheThumbHeight);
             ThumbWidth = w;
             ThumbHeight = h;
@@ -205,9 +247,175 @@ namespace demo_winforms_csharp
             SortAndLayout();
         }
 
+        // ---- Selezione ----
+
         public void Select(TimelineItem item)
         {
-            _selected = item;
+            if (item == null) return;
+            SetSingleSelection(item);
+        }
+
+        public void ExtendSelectionTo(TimelineItem item)
+        {
+            if (item == null) return;
+            if (_anchorItem == null) { SetSingleSelection(item); return; }
+            SelectRange(_anchorItem, item);
+            ScrollTo(item);
+        }
+
+        public void SelectAll()
+        {
+            if (_items.Count == 0) return;
+            _selectedItems.Clear();
+            _selectedItems.AddRange(_items);
+            SelectedItem = _items[_items.Count - 1];
+            _anchorItem = _items[0];
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+        }
+
+        public void ClearSelection()
+        {
+            _selectedItems.Clear();
+            SelectedItem = null;
+            _anchorItem = null;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+        }
+
+        public void RemoveSelectedItems()
+        {
+            if (_selectedItems.Count == 0) return;
+
+            var toRemove = new List<TimelineItem>(_selectedItems);
+            foreach (var item in toRemove)
+            {
+                _items.Remove(item);
+                item.Dispose();
+            }
+
+            _selectedItems.Clear();
+            _anchorItem = null;
+            SelectedItem = null;
+
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            if (!_inBatch) SortAndLayout();
+            Invalidate();
+        }
+
+        public void DuplicateItem(bool onetime = true)
+        {
+            if (SelectedItem == null) return;
+
+            int times = 1;
+
+            
+            if (!onetime) // se più di un duplicato
+            {
+                // 1. Creazione della finestrella di dialogo al volo
+                Form sampleForm = new Form()
+                {
+                    Width = 150,
+                    Height = 150,
+                    FormBorderStyle = FormBorderStyle.FixedDialog,
+                    Text = "Inserisci valore",
+                    StartPosition = FormStartPosition.CenterParent,
+                    MaximizeBox = false,
+                    MinimizeBox = false
+                };
+
+                // 2. Creazione dei controlli (Etichetta, Casella di testo, Bottone invisibile/visibile per Invio)
+                Label textLabel = new Label() { Left = 5, Top = 5, Width = sampleForm.Width - 20, Text = "Inserisci un numero:" };
+                NumericUpDown numUP = new NumericUpDown() { Left = 5, Top = 40, Width = sampleForm.Width - 30, Value = 1, Minimum = 1, Maximum = int.MaxValue };
+                Button confirmation = new Button() { Text = "OK", Left = 5, Width = sampleForm.Width - 100, Top = 75, DialogResult = DialogResult.OK };
+
+                numUP.Select(0, numUP.Text.Length);
+                // 3. Associa il tasto INVIO al bottone OK
+                sampleForm.AcceptButton = confirmation;
+
+                // 4. Aggiunge i controlli alla finestrella
+                sampleForm.Controls.Add(textLabel);
+                sampleForm.Controls.Add(numUP);
+                sampleForm.Controls.Add(confirmation);
+                if (sampleForm.ShowDialog() == DialogResult.OK)
+                {
+                    // prendo il valore dato dall'utente
+                    times = ((int)numUP.Value);
+                }
+                else
+                {
+                    times = 0;
+                }
+            }
+
+            BeginUpdate(); // dice che incomincia la modifica
+
+            TimelineItem newitem = null;
+            // ciclo per quante volte bisogna duplicare
+            for (int i = 0; i < times; i++)
+            {
+                int it = _items.IndexOf(SelectedItem);
+                newitem = new TimelineItem
+                {
+                    Image = null,
+                    ImagePath = _items[it].ImagePath,
+                    Caption = _items[it].Caption,
+                    Timestamp = DateTime.Now,
+                    Tag = _items[it].Tag
+                };
+
+                GenerateThumbnail(newitem);
+                _items.Insert(it + 1, newitem);
+            }
+            EndUpdate();
+
+            Select(newitem);
+        }
+
+
+
+        private void SetSingleSelection(TimelineItem item)
+        {
+            _selectedItems.Clear();
+            _selectedItems.Add(item);
+            SelectedItem = item;
+            _anchorItem = item;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+        }
+
+        private void ToggleInSelection(TimelineItem item)
+        {
+            if (_selectedItems.Contains(item))
+            {
+                _selectedItems.Remove(item);
+                if (ReferenceEquals(SelectedItem, item))
+                    SelectedItem = _selectedItems.Count > 0 ? _selectedItems[_selectedItems.Count - 1] : null;
+            }
+            else
+            {
+                _selectedItems.Add(item);
+                SelectedItem = item;
+            }
+            _anchorItem = item;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+        }
+
+        private void SelectRange(TimelineItem anchor, TimelineItem target)
+        {
+            int a = _items.IndexOf(anchor);
+            int t = _items.IndexOf(target);
+            if (a < 0 || t < 0) return;
+
+            int from = Math.Min(a, t);
+            int to = Math.Max(a, t);
+
+            _selectedItems.Clear();
+            for (int i = from; i <= to; i++)
+                _selectedItems.Add(_items[i]);
+
+            SelectedItem = target;
             SelectionChanged?.Invoke(this, EventArgs.Empty);
             Invalidate();
         }
@@ -234,7 +442,6 @@ namespace demo_winforms_csharp
             item.Thumbnail?.Dispose();
             item.Thumbnail = null;
 
-            // se non c'è l'Image ma c'è il path, carica da file
             bool loadedFromPath = false;
             if (item.Image == null && !string.IsNullOrEmpty(item.ImagePath))
             {
@@ -263,7 +470,6 @@ namespace demo_winforms_csharp
             }
             item.Thumbnail = bmp;
 
-            // <-- LA CHIAVE: disponi l'originale subito dopo aver generato la miniatura
             if (loadedFromPath)
             {
                 item.Image.Dispose();
@@ -280,7 +486,7 @@ namespace demo_winforms_csharp
                 Caption = caption ?? System.IO.Path.GetFileNameWithoutExtension(path),
                 Timestamp = timestamp ?? System.IO.File.GetLastWriteTime(path)
             };
-            GenerateThumbnail(item);   // carica, genera thumb, disposa originale
+            GenerateThumbnail(item);
             _items.Add(item);
             if (!_inBatch) SortAndLayout();
         }
@@ -305,11 +511,15 @@ namespace demo_winforms_csharp
                 case TimelineSortMode.ByTag:
                     _items.Sort((a, b) => string.CompareOrdinal(a.Tag?.ToString() ?? "", b.Tag?.ToString() ?? ""));
                     break;
+                case TimelineSortMode.Manual:
+                    // nessun sort: mantieni l\'ordine attuale di _items
+                    break;
             }
 
-            int x = Spacing;
-            int y = Spacing;
             int rowH = ThumbHeight + LabelHeight;
+            int x = Spacing;
+            int y = Math.Max(Spacing, (ClientSize.Height - rowH) / 2);
+            // item al centro della timeline (prima: int y = Spacing;
 
             foreach (var it in _items)
             {
@@ -340,17 +550,24 @@ namespace demo_winforms_csharp
 
             foreach (var it in _items)
             {
-                if (!it.ThumbRect.IntersectsWith(clip)) continue;  // <-- salta i non visibili
+                if (!it.ThumbRect.IntersectsWith(clip)) continue;
                 DrawItem(g, it);
             }
 
             DrawMarker(g, clip);
+
+            // marker di inserimento durante drag-reorder
+            if (_isDragging && _insertionIndex >= 0)
+                DrawDragInsertionMarker(g);
         }
 
         private void DrawItem(Graphics g, TimelineItem it)
         {
-            bool sel = ReferenceEquals(it, _selected);
-            bool hov = ReferenceEquals(it, _hovered);
+            bool isPrimary = ReferenceEquals(it, SelectedItem);
+            bool isSelected = !isPrimary && _selectedItems.Contains(it);
+            bool isHover = ReferenceEquals(it, _hovered);
+            // durante il drag, gli item trascinati sono semi-trasparenti
+            bool isDragged = _isDragging && _draggedSet.Contains(it);
 
             // ombra
             g.FillRectangle(_shadowBrush,
@@ -369,21 +586,39 @@ namespace demo_winforms_csharp
                 int h = (int)(it.Thumbnail.Height * scale);
                 int x = it.ThumbRect.X + (it.ThumbRect.Width - w) / 2;
                 int y = it.ThumbRect.Y + (it.ThumbRect.Height - h) / 2;
+
+                if (isDragged)
+                {
+                    // semi-trasparente durante il drag
+                    using var alphaBrush = new SolidBrush(Color.FromArgb(100, 0, 0, 0));
+                    g.FillRectangle(alphaBrush, it.ThumbRect);
+                }
                 g.DrawImage(it.Thumbnail, new Rectangle(x, y, w, h));
             }
             else
             {
                 g.FillRectangle(_thumbFallbackBrush, it.ThumbRect);
-                //EnsureThumbnailLoaded(it);   // versione eager: GenerateThumbnail è già stato chiamato in AddFromPath; in lazy serve
             }
 
-            // bordo
-            g.DrawRectangle(sel ? _selPen : (hov ? _hoverPen : _normPen), it.ThumbRect);
+            // bordo - 4 stati + drag
+            Pen pen =
+                isDragged ? _dragMarkerPen   :   // blu (stato drag)
+                isPrimary ? _selPen           :   // rosso spesso (primario)
+                isSelected ? _selMultiPen  :   // blu sottile (secondario)
+                isHover ? _hoverPen           :   // bianco (hover)
+                         _normPen;             // grigio (normale)
+            g.DrawRectangle(pen, it.ThumbRect);
         }
 
+        // Refresh ritardato del brush del marker: in DrawMarker il confronto
+        // è sb.Color != MarkerColor sul brush cache, che viene aggiornato
+        // solo quando disegni il marker. Se cambi MarkerColor a runtime
+        // con niente selezionato, al prossimo marker uscirà ancora
+        // quello vecchio di un giro. Confronta MarkerColor direttamente
+        // contro la proprietà, non attraverso il brush.
         private void DrawMarker(Graphics g, Rectangle clip)
         {
-            var target = _selected;
+            var target = SelectedItem;
             if (target == null) return;
 
             int x = target.ThumbRect.X - MarkerWidth / 2;
@@ -392,43 +627,152 @@ namespace demo_winforms_csharp
             var markerRect = new Rectangle(x, top, MarkerWidth, bottom - top);
             if (!markerRect.IntersectsWith(clip)) return;
 
-            using var shadowBrush = new SolidBrush(Color.FromArgb(80, 0, 0, 0));
-            g.FillRectangle(shadowBrush, markerRect.X + 1, markerRect.Y + 1, markerRect.Width, markerRect.Height);
+            using (var shadowBrush = new SolidBrush(Color.FromArgb(80, 0, 0, 0)))
+                g.FillRectangle(shadowBrush, markerRect.X + 1, markerRect.Y + 1, markerRect.Width, markerRect.Height);
 
-            // refresh del brush se MarkerColor è cambiato
-            if (!_currentMarkerBrush.GetByteAlphaArgb(out _) || ((SolidBrush)_currentMarkerBrush).Color != MarkerColor)
+            var sb = (SolidBrush)_currentMarkerBrush;
+            if (sb.Color != MarkerColor)
             {
                 _currentMarkerBrush.Dispose();
                 _currentMarkerBrush = new SolidBrush(MarkerColor);
             }
             g.FillRectangle(_currentMarkerBrush, markerRect);
 
-            // lato del triangolo proporzionale allo zoom: 6 px a ThumbWidth=120
-            int t = Math.Max(4, (int)Math.Round((double)ThumbWidth / 20.0));
-
+            // triangolo proporzionale allo zoom
+            int triSize = Math.Max(4, (int)Math.Round(6 * (double)ThumbWidth / 120.0));
             var tri = new Point[]
             {
-                new Point(x + MarkerWidth, top - 1),
-                new Point(x + MarkerWidth + t, top - 1),
-                new Point(x + MarkerWidth, top + t)
+                new Point(x + MarkerWidth, top),
+                new Point(x + MarkerWidth + triSize, top),
+                new Point(x + MarkerWidth, top + triSize)
             };
             g.FillPolygon(_currentMarkerBrush, tri);
         }
+
+        /// <summary>
+        /// Disegna la linea verticale arancione che indica dove verranno inseriti
+        /// gli item al rilascio. La posizione è calcolata saltando gli item trascinati.
+        /// </summary>
+        private void DrawDragInsertionMarker(Graphics g)
+        {
+            if (_items.Count == 0) return;
+
+            int markerX = -1;
+            int nonDraggedSeen = 0;
+
+            for (int i = 0; i < _items.Count; i++)
+            {
+                if (_draggedSet.Contains(_items[i])) continue;
+
+                if (nonDraggedSeen == _insertionIndex)
+                {
+                    // il marker va a SINISTRA di questo item
+                    markerX = _items[i].ThumbRect.X - Spacing / 2;
+                    break;
+                }
+                nonDraggedSeen++;
+            }
+
+            // se _insertionIndex == totale non-draggati → dopo l\'ultimo item non-draggato
+            if (markerX < 0)
+            {
+                for (int i = _items.Count - 1; i >= 0; i--)
+                {
+                    if (!_draggedSet.Contains(_items[i]))
+                    {
+                        markerX = _items[i].ThumbRect.Right + Spacing / 2;
+                        break;
+                    }
+                }
+            }
+
+            if (markerX < 0) return;   // nessun item non-draggato (tutti trascinati)
+
+            int top = RowTop() - 4;
+            int bottom = ThumbHeight + LabelHeight + Spacing + 4;
+
+            g.DrawLine(_dragMarkerPen, markerX, top, markerX, bottom);
+
+            // triangolino in alto
+            int triSize = Math.Max(4, (int)Math.Round(6 * (double)ThumbWidth / 120.0));
+            var tri = new Point[]
+            {
+                new Point(markerX - triSize / 4, top - 1),
+                new Point(markerX + triSize / 4, top - 1),
+                new Point(markerX, top + triSize)
+            };
+            using var brush = _dragMarkerPen.Brush;
+            g.FillPolygon(brush, tri);
+        }
+
+        /// Somma di altezza miniatura + etichetta, e posizione verticale della riga
+        /// (centrata nel controllo, o a Spacing se non c'è spazio): usata sia dal layout
+        /// sia dal marker del drag, così restano sempre allineati.
+        private int RowTop() => Math.Max(Spacing, (ClientSize.Height - ThumbHeight - LabelHeight) / 2);
 
         // ---- mouse ----
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            var p = ScreenToVirtual(e.Location);    // {p} prende pos del mouse
-            var hit = HitTest(p);                   // {hit} determina il tipo di ciò che sta guardando (se non guarda nulla {return null})
-            if (hit != _hovered)                    // controlla se hit è diverso da _hovered(inizialmente null, poi = hit)
-            {                                                                                           //
-                _hovered = hit;                                                                        //-> cambia valore 
+            // --- drag in corso ---
+            if (_isDragging)
+            {
+                UpdateInsertionIndexFromMouse(e.Location);
+                HandleAutoScroll(e.Location);
+                this.Invalidate();
+                return;
+            }
+
+            // --- detection avvio drag ---
+            if (e.Button == MouseButtons.Left && _dragOriginItem != null)
+            {
+                // se Ctrl o Shift sono premuti: lascia che OnMouseClick gestisca toggle/range
+                bool ctrl = (Control.ModifierKeys & Keys.Control) != 0;
+                bool shift = (Control.ModifierKeys & Keys.Shift) != 0;
+                if (ctrl || shift)
+                {
+                    _dragOriginItem = null;
+                    base.OnMouseMove(e);
+                    return;
+                }
+
+                Size dragSize = SystemInformation.DragSize;
+                if (Math.Abs(e.X - _dragStartScreen.X) >= dragSize.Width ||
+                    Math.Abs(e.Y - _dragStartScreen.Y) >= dragSize.Height)
+                {
+                    if (SortMode == TimelineSortMode.Manual)
+                    {
+                        // se l\'item di partenza NON è nella selezione, seleziona solo quello
+                        if (!_selectedItems.Contains(_dragOriginItem))
+                        {
+                            SetSingleSelection(_dragOriginItem);
+                        }
+
+                        // snapshot degli item da trascinare (per il check "skip" nel calcolo indice)
+                        _draggedSet.Clear();
+                        foreach (var s in _selectedItems)
+                            _draggedSet.Add(s);
+
+                        _isDragging = true;
+                        this.Capture = true;
+                        this.Cursor = Cursors.SizeAll;
+                        UpdateInsertionIndexFromMouse(e.Location);
+                        this.Invalidate();
+                        return;
+                    }
+                    // sort mode non Manual: niente drag
+                    _dragOriginItem = null;
+                }
+            }
+
+            // --- hover normale ---
+            var p = ScreenToVirtual(e.Location);
+            var hit = HitTest(p);
+            if (hit != _hovered)
+            {
+                _hovered = hit;
                 this.Cursor = hit != null ? Cursors.Hand : Cursors.Default;
-
-                // aggiorna il testo del tooltip con le info dell'item
                 _toolTip.SetToolTip(this, hit != null ? FormatItemInfo(hit) : "");
-
                 Invalidate();
             }
             base.OnMouseMove(e);
@@ -436,6 +780,18 @@ namespace demo_winforms_csharp
 
         protected override void OnMouseLeave(EventArgs e)
         {
+            // se perdi la cattura durante un drag, annulla senza fare reorder
+            if (_isDragging && !this.Capture)
+            {
+                _autoScrollTimer.Stop();
+                _autoScrollDir = 0;
+                _isDragging = false;
+                _insertionIndex = -1;
+                _dragOriginItem = null;
+                this.Cursor = Cursors.Default;
+                this.Invalidate();
+            }
+
             _hovered = null;
             this.Cursor = Cursors.Default;
             _toolTip.SetToolTip(this, "");
@@ -443,7 +799,6 @@ namespace demo_winforms_csharp
             base.OnMouseLeave(e);
         }
 
-        // override per gestire le frecce nella Timeline
         protected override bool IsInputKey(Keys keyData)
         {
             switch (keyData & Keys.KeyCode)
@@ -456,27 +811,110 @@ namespace demo_winforms_csharp
                 case Keys.End:
                 case Keys.PageUp:
                 case Keys.PageDown:
-                    return true;   // queste le gestisco io, non sono navigation
+                    return true;
             }
             return base.IsInputKey(keyData);
         }
 
         protected override void OnMouseClick(MouseEventArgs e)
         {
-            this.Focus();   // keyboard va sulla timeline, non sui bottoni
+            this.Focus();
 
             if (e.Button == MouseButtons.Left)
             {
-                var p = ScreenToVirtual(e.Location);
-                var hit = HitTest(p);
-                if (hit != null)
-                {
-                    _selected = hit;
-                    SelectionChanged?.Invoke(this, EventArgs.Empty);
-                    Invalidate();
-                }
+                var hit = HitTest(ScreenToVirtual(e.Location));
+                if (hit == null) return;
+
+                bool ctrl = (Control.ModifierKeys & Keys.Control) != 0;
+                bool shift = (Control.ModifierKeys & Keys.Shift) != 0;
+
+                if (shift && _anchorItem != null)
+                    SelectRange(_anchorItem, hit);
+                else if (ctrl)
+                    ToggleInSelection(hit);
+                else
+                    SetSingleSelection(hit);
             }
             base.OnMouseClick(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right)
+            {
+                var hit = HitTest(ScreenToVirtual(e.Location));
+                if (hit == null)
+                {
+                    base.OnMouseDown(e);
+                    return;
+                }
+
+                if (!_selectedItems.Contains(hit))
+                    SetSingleSelection(hit);
+
+                int n = _selectedItems.Count;
+                if(n <= 1)
+                {
+                    _removeMenuItem.Text = "Rimuovi immagine";
+                    _ctxMenu.Items.Add(_duplicateMenuItem);
+                    _ctxMenu.Items.Add(_duplicateMoreTimesMenuItem);
+                }
+                else
+                {
+                    _removeMenuItem.Text = $"Rimuovi {n} immagini";
+                    _ctxMenu.Items.Remove(_duplicateMenuItem);
+                    _ctxMenu.Items.Remove(_duplicateMoreTimesMenuItem);
+                }
+                    
+
+                _ctxMenu.Show(this, e.Location);
+                return;
+            }
+
+            if (e.Button == MouseButtons.Left)
+            {
+                var hit = HitTest(ScreenToVirtual(e.Location));
+                if (hit != null)
+                {
+                    _dragStartScreen = e.Location;
+                    _dragOriginItem = hit;
+                }
+                else
+                {
+                    _dragOriginItem = null;
+                }
+            }
+
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            if (_isDragging && e.Button == MouseButtons.Left)
+            {
+                _autoScrollTimer.Stop();
+                _autoScrollDir = 0;
+
+                if (_insertionIndex >= 0)
+                    PerformReorder(_insertionIndex);
+
+                _isDragging = false;
+                _insertionIndex = -1;
+                _draggedSet.Clear();
+                _dragOriginItem = null;
+                this.Capture = false;
+                this.Cursor = Cursors.Default;
+                this.Invalidate();
+                return;
+            }
+
+            // reset stato potenziale drag (click senza movimento)
+            if (e.Button == MouseButtons.Left)
+            {
+                _dragOriginItem = null;
+            }
+
+            base.OnMouseUp(e);
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -498,7 +936,7 @@ namespace demo_winforms_csharp
 
         private static string FormatItemInfo(TimelineItem it)
         {
-            var lines = new System.Collections.Generic.List<string>
+            var lines = new List<string>
             {
                 $"Data: {it.Timestamp:dd/MM/yyyy HH:mm:ss}",
                 $"Nome: {it.Caption ?? "(nessun caption)"}"
@@ -509,7 +947,7 @@ namespace demo_winforms_csharp
         }
 
         private TimelineItem HitTest(Point p)
-            => _items.Find(it => it.ThumbRect.Contains(p));   // Find invece di FirstOrDefault con LINQ
+            => _items.Find(it => it.ThumbRect.Contains(p));
 
         protected override void OnResize(EventArgs e)
         {
@@ -517,34 +955,135 @@ namespace demo_winforms_csharp
             Invalidate();
         }
 
-        // cleanup risorse GDI quando il controllo viene distrutto
+        // ---- drag-reorder: helper ----
+
+        /// <summary>
+        /// Calcola l\'indice di inserimento in base alla posizione del mouse.
+        /// L\'indice è relativo ALLA LISTA SENZA GLI ITEM TRASCINATI.
+        /// Questo è il punto chiave: saltando gli item draggati, il drop funziona
+        /// sia su vuoto che sopra un altro item.
+        /// </summary>
+        private void UpdateInsertionIndexFromMouse(Point screenPos)
+        {
+            var vp = ScreenToVirtual(screenPos);
+
+            int nonDraggedCount = 0;
+
+            for (int i = 0; i < _items.Count; i++)
+            {
+                // ← LA CHIAVE: salta gli item che stai trascinando
+                if (_draggedSet.Contains(_items[i])) continue;
+
+                int centerX = _items[i].ThumbRect.X + _items[i].ThumbRect.Width / 2;
+                if (vp.X < centerX)
+                {
+                    _insertionIndex = nonDraggedCount;
+                    return;
+                }
+                nonDraggedCount++;
+            }
+
+            // mouse oltre l\'ultimo item non-draggato → in fondo
+            _insertionIndex = nonDraggedCount;
+        }
+
+        /// <summary>
+        /// Auto-scroll quando il mouse è vicino ai bordi durante il drag.
+        /// Stesso comportamento di Explorer: avvicina il mouse al bordo e la vista scorre.
+        /// </summary>
+        private void HandleAutoScroll(Point screenPos)
+        {
+            const int edgeZone = 40;
+            int left = 0;
+            int right = this.ClientSize.Width;
+
+            if (screenPos.X < left + edgeZone)
+            {
+                _autoScrollDir = -1;
+                if (!_autoScrollTimer.Enabled) _autoScrollTimer.Start();
+            }
+            else if (screenPos.X > right - edgeZone)
+            {
+                _autoScrollDir = +1;
+                if (!_autoScrollTimer.Enabled) _autoScrollTimer.Start();
+            }
+            else
+            {
+                _autoScrollDir = 0;
+                _autoScrollTimer.Stop();
+            }
+        }
+
+        private void AutoScrollTimer_Tick(object sender, EventArgs e)
+        {
+            if (_autoScrollDir == 0) return;
+
+            var pos = this.AutoScrollPosition;
+            int newX = -pos.X + _autoScrollDir * 20;
+            this.AutoScrollPosition = new Point(newX, 0);
+
+            // ricalcola insertion index dopo lo scroll (il mouse è fermo ma la vista si muove)
+            UpdateInsertionIndexFromMouse(PointToClient(Cursor.Position));
+            this.Invalidate();
+        }
+
+        /// <summary>
+        /// Esegue il reorder: rimuove gli item trascinati e li reinserisce alla posizione indicata.
+        /// Poiché _insertionIndex è già relativo alla lista SENZA gli item trascinati,
+        /// non serve alcun adjustment: rimuovi → inserisci a quell\'indice.
+        /// </summary>
+        private void PerformReorder(int insertAt)
+        {
+            if (_draggedSet.Count == 0) return;
+
+            // snapshot in ordine (come appaiono nella timeline)
+            var dragged = new List<TimelineItem>();
+            foreach (var it in _items)
+                if (_draggedSet.Contains(it))
+                    dragged.Add(it);
+
+            if (dragged.Count == 0) return;
+
+            // rimuovi tutti gli item trascinati
+            foreach (var d in dragged)
+                _items.Remove(d);
+
+            // insertAt è già relativo alla lista ridotta → clamp e inserisci
+            if (insertAt < 0) insertAt = 0;
+            if (insertAt > _items.Count) insertAt = _items.Count;
+            _items.InsertRange(insertAt, dragged);
+
+            SortAndLayout();   // in Manual mode fa solo layout, niente sort
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        // ---- cleanup ----
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
+                _autoScrollTimer?.Stop();
+                _autoScrollTimer?.Dispose();
                 foreach (var it in _items) it.Dispose();
                 _shadowBrush.Dispose();
+                _thumbFallbackBrush.Dispose();
                 _timeBrush.Dispose();
                 _dateBrush.Dispose();
                 _currentMarkerBrush.Dispose();
                 _selPen.Dispose();
                 _hoverPen.Dispose();
                 _normPen.Dispose();
+                _selMultiPen.Dispose();
+                _dragMarkerPen.Dispose();
                 _labelFormat.Dispose();
                 _smallFont.Dispose();
                 _toolTip?.Dispose();
+                _ctxMenu?.Dispose();
             }
             base.Dispose(disposing);
         }
-    }
 
-    // estensione di comodo per verificare il brush corrente
-    internal static class BrushExtensions
-    {
-        public static bool GetByteAlphaArgb(this Brush b, out int dummy)
-        {
-            dummy = 0;
-            return b is SolidBrush;
-        }
+        
     }
 }

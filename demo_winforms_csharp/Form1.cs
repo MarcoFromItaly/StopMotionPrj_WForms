@@ -55,6 +55,11 @@ namespace demo_winforms_csharp
             InitializeComponent();
             InitializeOtherComponent();
 
+            if(!Directory.Exists(saveFramesDirectory))
+                Directory.CreateDirectory(saveFramesDirectory);
+
+            
+
             // percorso dove hai messo ffmpeg.exe (scaricato da https://ffmpeg.org/download.html)
             // opzione tipica: sottocartella "ffmpeg" dentro bin\Debug del progetto
             string ffmpegDir = Path.Combine(Application.StartupPath, "ffmpeg");
@@ -87,6 +92,7 @@ namespace demo_winforms_csharp
                     timeline.CacheThumbWidth = 200;    // <-- più piccolo = meno memoria
                     timeline.CacheThumbHeight = 150;
                 };
+            timeline.SortMode = TimelineSortMode.Manual;
             timeline.SelectionChanged += Timeline_SelectionChanged;
             timeline.KeyDown += Timeline_KeyDown;
         }
