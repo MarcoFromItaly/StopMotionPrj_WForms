@@ -21,6 +21,7 @@ using Xabe.FFmpeg;
 
 
 /// da fare:
+/// - finestra per debug
 /// - finestra iniziale come VS22 o dragonframe. Il progetto si crea lì
 /// - però foto vengono salvate in Temp fino a che non salva ancora
 /// - eccezione se non focus
