@@ -31,7 +31,7 @@ using Xabe.FFmpeg;
 
 namespace demo_winforms_csharp
 {
-    public partial class Form1 : Form
+    public partial class App : Form
     {
         private NikonManager manager;
         private NikonDevice device;
@@ -57,10 +57,13 @@ namespace demo_winforms_csharp
         public string initialDirTemp = "C:\\Users\\Marco\\Desktop\\VisualStudio2022 Project\\StopMotionPrj_WForms\\demo_winforms_csharp\\bin\\AltriFrames";
         //---------------------------------------------
 
-        public Form1()
+        public App() // = Form1
         {
             InitializeComponent();
             InitializeOtherComponent();
+
+            DebugWin debugWin = new DebugWin();
+            debugWin.Show();
 
             if(!Directory.Exists(saveFramesDirTemp))
                 Directory.CreateDirectory(saveFramesDirTemp);
@@ -317,6 +320,8 @@ namespace demo_winforms_csharp
                 {
                     File.Delete(item.ImagePath);
                 }
+
+            StartWin sw = (StartWin)Form.ActiveForm;
 
             base.OnClosing(e);
         }

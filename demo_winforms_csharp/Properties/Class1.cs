@@ -62,5 +62,60 @@ namespace demo_winforms_csharp.Properties
         }
         
     }
-    
+
+
+    public class ProgettoRecente
+    {
+        public string Nome { get; set; }
+        public string Percorso { get; set; }        // cartella o file del progetto
+        public DateTime UltimaApertura { get; set; }
+    }
+
+    public static class RecentiStore
+    {
+        // %AppData%\TuaApp\recenti.json
+        private static readonly string FilePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "TuaApp", "recenti.json");
+
+        public static List<ProgettoRecente> Carica()
+        {
+            try
+            {
+                if (!File.Exists(FilePath)) return new List<ProgettoRecente>();
+                string json = File.ReadAllText(FilePath);
+                var lista = JsonConvert.DeserializeObject<List<ProgettoRecente>>(json)
+                            ?? new List<ProgettoRecente>();
+
+                // Scarta i progetti che non esistono più su disco
+                return lista.Where(p => Directory.Exists(p.Percorso) || File.Exists(p.Percorso))
+                            .OrderByDescending(p => p.UltimaApertura)
+                            .ToList();
+            }
+            catch
+            {
+                return new List<ProgettoRecente>(); // file corrotto: riparti pulito
+            }
+        }
+
+        public static void Salva(List<ProgettoRecente> lista)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+            File.WriteAllText(FilePath, JsonConvert.SerializeObject(lista, Formatting.Indented));
+        }
+
+        // Da chiamare quando apri o crei un progetto
+        public static void Aggiungi(string nome, string percorso)
+        {
+            var lista = Carica();
+            lista.RemoveAll(p => string.Equals(p.Percorso, percorso, StringComparison.OrdinalIgnoreCase));
+            lista.Insert(0, new ProgettoRecente
+            {
+                Nome = nome,
+                Percorso = percorso,
+                UltimaApertura = DateTime.Now
+            });
+            Salva(lista.Take(50).ToList()); // massimo 50 recenti
+        }
+    }
 }

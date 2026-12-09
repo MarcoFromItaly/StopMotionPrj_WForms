@@ -2,7 +2,7 @@
 
 namespace demo_winforms_csharp
 {
-    partial class Form1
+    partial class App
     {
         /// <summary>
         /// Variabile di progettazione necessaria.

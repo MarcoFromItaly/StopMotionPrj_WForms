@@ -12,7 +12,7 @@ namespace demo_winforms_csharp
 {
     public partial class Settings : Form
     {
-        private Lazy<Form1> form1 = new Lazy<Form1>(() => new Form1());
+        private Lazy<App> form1 = new Lazy<App>(() => new App());
         public Settings()
         {
             InitializeComponent();

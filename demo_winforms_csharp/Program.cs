@@ -15,7 +15,19 @@ namespace demo_winforms_csharp
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+
+            string percorsoProgetto;
+
+            using (var start = new StartWin())
+            {
+                // Se l'utente chiude la start page con la X, esci senza aprire nulla
+                if (start.ShowDialog() != DialogResult.OK)
+                    return;
+
+                percorsoProgetto = start.PercorsoSelezionato;
+            } // qui StartForm è già chiusa e distrutta
+
+            Application.Run(new App());
         }
     }
 }
