@@ -25,6 +25,9 @@ using Xabe.FFmpeg;
 /// - finestra iniziale come VS22 o dragonframe. Il progetto si crea lì
 /// - però foto vengono salvate in Temp fino a che non salva ancora
 /// - eccezione se non focus
+/// - undo and redo (ma si fa per componente o si tiene un registro di tutte le azioni)
+///                                 |->es. se fai undo su timeline andrà lì il comando anche se hai prima modificato qualcos'altro
+/// - Ruota/flip immagine nella Timeline
 /// - ✔️far scegliere all'utente che macchina sta utilizzando e mettendo di conseguenza il md3, non chiedendolo più ma metterlo in impostazioni
 /// - impostazioni
 ///     |-chiedere all'utente il framerate della liveview, avertendolo che potrebbe consumare tanta batteria
