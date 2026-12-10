@@ -38,7 +38,7 @@ namespace demo_winforms_csharp
         private Timer liveViewTimer;
         private int batteryLevel = 0;
         private int idx = 0;
-        private static readonly string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StopMotionPrj_WForms");
+        public static readonly string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StopMotionPrj_WForms");
         private string saveFramesDirTemp = Path.Combine(appDir, @"\xApp", @"\Frames");
         private readonly string saveFramesDirPrj = @"\Frames\";
         private readonly string saveFramesDirPrjBackup = @"\FramesBackup\";
@@ -56,7 +56,7 @@ namespace demo_winforms_csharp
         private bool isProjSaved = false;
 
         //---------------------------------------------
-        public string initialDirTemp = "C:\\Users\\Marco\\Desktop\\VisualStudio2022 Project\\StopMotionPrj_WForms\\demo_winforms_csharp\\bin\\AltriFrames";
+        public string initialDirTemp = "..\\Data\\AltriFrames";
         //---------------------------------------------
 
         public App() // = Form1
@@ -561,7 +561,10 @@ namespace demo_winforms_csharp
 
         private void saveProject_MenuItem_Click(object sender, EventArgs e)
         {
+
+            //
             List<string> framesPath = new List<string>();
+            /*
             if (!isProjSaved)
             {
 
@@ -633,7 +636,7 @@ namespace demo_winforms_csharp
 
                 
             }
-            else
+            else*/
             {
                 int i = 0;
                 foreach (TimelineItem frame in timeline.Items)

@@ -1,0 +1,69 @@
+﻿=== NIKON DEVICE CAPABILITIES REPORT ===
+Device: D700
+Date/Time: 2026-09-26 10:08:32
+================================================================================
+
+Testing 10 known capabilities...
+
+--------------------------------------------------------------------------------
+
+[1] kNkMAIDCapability_Capture
+    [UNABLE TO READ] Value type not supported or null
+
+[2] kNkMAIDCapability_ExposureMode
+    [ENUM] Length: 4, Index: 1
+            Current Value: 1
+            Available Values (first 10):
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+
+[3] kNkMAIDCapability_Sensitivity
+    [ENUM] Length: 23, Index: 6
+            Current Value: 400
+            Available Values (first 10):
+              [0] LO-1
+              [1] LO-0.7
+              [2] LO-0.3
+              [3] 200
+              [4] 250
+              [5] 320
+              [6] 400
+              [7] 500
+              [8] 640
+              [9] 800
+              ... and 13 more
+
+[4] kNkMAIDCapability_BatteryLevel
+    [INTEGER] Value: 80
+
+[5] kNkMAIDCapability_LiveViewStatus
+    [UNSIGNED] Value: 0
+
+[6] kNkMAIDCapability_FlashMode
+    [ENUM] Length: 5, Index: 0
+            Current Value: 0
+            Available Values (first 10):
+              [0] 0
+              [1] 2
+              [2] 5
+              [3] 3
+              [4] 4
+
+[7] kNkMAIDCapability_FocalLength
+    [FLOAT] Value: 24
+
+[8] kNkMAIDCapability_DateTime
+    [NOT SUPPORTED]
+
+[9] kNkMAIDCapability_IsoControl
+    [BOOLEAN] Value: True
+
+[10] kNkMAIDCapability_AutoFocus
+    [UNABLE TO READ] Value type not supported or null
+
+--------------------------------------------------------------------------------
+Summary: 9 / 10 capabilities supported
+================================================================================
+Report generated at: 2026-09-26 10:08:32

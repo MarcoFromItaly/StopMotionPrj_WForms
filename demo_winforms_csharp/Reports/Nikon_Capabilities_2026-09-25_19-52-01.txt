@@ -1,0 +1,1823 @@
+﻿=== NIKON DEVICE CAPABILITIES REPORT ===
+Device: D700
+Date/Time: 2026-09-25 19:50:13
+================================================================================
+
+Total Capabilities Found: 205
+
+--------------------------------------------------------------------------------
+
+[1] kNkMAIDCapability_ProgressProc
+    Tipo: kNkMAIDCapType_Callback
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: 6
+    [TYPE: kNkMAIDCapType_Callback] Not implemented in test
+
+[2] kNkMAIDCapability_EventProc
+    Tipo: kNkMAIDCapType_Callback
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: 6
+    [TYPE: kNkMAIDCapType_Callback] Not implemented in test
+
+[3] kNkMAIDCapability_IsAlive
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Get
+    [BOOLEAN] Value: True
+
+[4] kNkMAIDCapability_Children
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: 10
+    [ENUM] Length: 0, Current Index: 0
+
+[5] kNkMAIDCapability_Name
+    Tipo: kNkMAIDCapType_String
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Get
+    [STRING] Value: D700
+
+[6] kNkMAIDCapability_Interface
+    Tipo: kNkMAIDCapType_String
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Get
+    [STRING] Value: USB
+
+[7] kNkMAIDCapability_DataTypes
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 9
+
+[8] kNkMAIDCapability_Capture
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[9] kNkMAIDCapability_AutoFocus
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[10] kNkMAIDCapability_BatteryLevel
+    Tipo: kNkMAIDCapType_Integer
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Get
+    [INTEGER] Value: 100
+
+[11] kNkMAIDCapability_FlashMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Invalid
+    Operations: 10
+    [ENUM] Length: 5, Current Index: 0
+            Current Value: 0
+            Available Values:
+              [0] 0
+              [1] 2
+              [2] 5
+              [3] 3
+              [4] 4
+
+[12] kNkMAIDCapability_AcceptDiskAcquisition
+    Tipo: kNkMAIDCapType_Generic
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: 6
+    [TYPE: kNkMAIDCapType_Generic] Not implemented in test
+
+[13] kNkMAIDCapability_EVInterval
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: 1/3 Step
+            Available Values:
+              [0] 1/3 Step
+              [1] 1/2 Step
+              [2] 1 Step
+
+[14] kNkMAIDCapability_PreCapture
+    Tipo: kNkMAIDCapType_Process
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[15] kNkMAIDCapability_LockFocus
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [BOOLEAN] Value: False
+
+[16] kNkMAIDCapability_LockExposure
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [BOOLEAN] Value: False
+
+[17] kNkMAIDCapability_ExposureStatus
+    Tipo: kNkMAIDCapType_Float
+    Visibility: 37
+    Operations: kNkMAIDCapOperation_Get
+    [FLOAT] Value: 0
+
+[18] kNkMAIDCapability_CompressionLevel
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 8, Current Index: 2
+            Current Value: JPEG Fine
+            Available Values:
+              [0] JPEG Basic
+              [1] JPEG Normal
+              [2] JPEG Fine
+              [3] TIFF-RGB
+              [4] RAW
+              [5] RAW + JPEG Basic
+              [6] RAW + JPEG Normal
+              [7] RAW + JPEG Fine
+
+[19] kNkMAIDCapability_ExposureMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 1
+            Current Value: 1
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+
+[20] kNkMAIDCapability_ShutterSpeed
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 24, Current Index: 0
+            Current Value: Lo
+            Available Values:
+              [0] Lo
+              [1] 2.5
+              [2] 1/80
+              [3] 1/100
+              [4] 1/125
+              [5] 1/160
+              [6] 1/200
+              [7] 1/250
+              [8] 1/320
+              [9] 1/400
+              [10] 1/500
+              [11] 1/640
+              [12] 1/800
+              [13] 1/1000
+              [14] 1/1250
+              [15] 1/1600
+              [16] 1/2000
+              [17] 1/2500
+              [18] 1/3200
+              [19] 1/4000
+              ... and 4 more values
+
+[21] kNkMAIDCapability_Aperture
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 16, Current Index: 9
+            Current Value: 11
+            Available Values:
+              [0] 4.0
+              [1] 4.5
+              [2] 5
+              [3] 5.6
+              [4] 6.3
+              [5] 7.1
+              [6] 8
+              [7] 9
+              [8] 10
+              [9] 11
+              [10] 13
+              [11] 14
+              [12] 16
+              [13] 18
+              [14] 20
+              [15] 22
+
+[22] kNkMAIDCapability_FlexibleProgram
+    Tipo: kNkMAIDCapType_Range
+    Visibility: 36
+    Operations: kNkMAIDCapOperation_Get
+    [RANGE] Min: -5, Max: 5, Current: 0
+
+[23] kNkMAIDCapability_ExposureComp
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: -5, Max: 5, Current: 0
+
+[24] kNkMAIDCapability_MeteringMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: 5
+    Operations: 18
+    [UNSIGNED] Value: 0
+
+[25] kNkMAIDCapability_Sensitivity
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 23, Current Index: 6
+            Current Value: 400
+            Available Values:
+              [0] LO-1
+              [1] LO-0.7
+              [2] LO-0.3
+              [3] 200
+              [4] 250
+              [5] 320
+              [6] 400
+              [7] 500
+              [8] 640
+              [9] 800
+              [10] 1000
+              [11] 1250
+              [12] 1600
+              [13] 2000
+              [14] 2500
+              [15] 3200
+              [16] 4000
+              [17] 5000
+              [18] 6400
+              [19] Hi-0.3
+              ... and 3 more values
+
+[26] kNkMAIDCapability_WBMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 13, Current Index: 0
+            Current Value: Auto
+            Available Values:
+              [0] Auto
+              [1] Incandescent
+              [2] Fluorescent
+              [3] Sunny
+              [4] Flash
+              [5] Shade
+              [6] Cloudy
+              [7] Preset 1
+              [8] Preset 2
+              [9] Preset 3
+              [10] Preset 4
+              [11] Preset 5
+              [12] Color Temperature
+
+[27] kNkMAIDCapability_WBTuneAuto
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[28] kNkMAIDCapability_WBTuneIncandescent
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[29] kNkMAIDCapability_WBTuneFluorescent
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[30] kNkMAIDCapability_WBTuneSunny
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[31] kNkMAIDCapability_WBTuneFlash
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[32] kNkMAIDCapability_WBTuneShade
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[33] kNkMAIDCapability_WBTuneCloudy
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[34] kNkMAIDCapability_FocusMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 2
+
+[35] kNkMAIDCapability_FocusAreaMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 3, Current Index: 1
+            Current Value: Single
+            Available Values:
+              [0] Dynamic
+              [1] Single
+              [2] Auto
+
+[36] kNkMAIDCapability_FocusPreferredArea
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 52, Current Index: 11
+            Current Value: 11
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+              [4] 4
+              [5] 5
+              [6] 6
+              [7] 7
+              [8] 8
+              [9] 9
+              [10] 10
+              [11] 11
+              [12] 12
+              [13] 13
+              [14] 14
+              [15] 15
+              [16] 16
+              [17] 17
+              [18] 18
+              [19] 19
+              ... and 32 more values
+
+[37] kNkMAIDCapability_FocalLength
+    Tipo: kNkMAIDCapType_Float
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [FLOAT] Value: 24
+
+[38] kNkMAIDCapability_ClockDateTime
+    Tipo: kNkMAIDCapType_DateTime
+    Visibility: 5
+    Operations: 6
+    [DATETIME] Value: 2026-09-25 19:51:32
+
+[39] kNkMAIDCapability_CustomSettings
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 0
+            Current Value: A
+            Available Values:
+              [0] A
+              [1] B
+              [2] C
+              [3] D
+
+[40] kNkMAIDCapability_BracketingOrder
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 2, Current Index: 0
+            Current Value: Same as Auto Bracketing
+            Available Values:
+              [0] Same as Auto Bracketing
+              [1] Negative to Positive
+
+[41] kNkMAIDCapability_BracketingVary
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 0
+            Current Value: AE Only
+            Available Values:
+              [0] AE Only
+              [1] Flash Only
+              [2] AE & Flash
+              [3] White Balance
+
+[42] kNkMAIDCapability_AFonRelease
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[43] kNkMAIDCapability_AFAreaSelector
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 2, Current Index: 0
+            Current Value: Normal
+            Available Values:
+              [0] Normal
+              [1] Cyclic
+
+[44] kNkMAIDCapability_AFsPriority
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 2, Current Index: 0
+            Current Value: AF-S Focus
+            Available Values:
+              [0] AF-S Focus
+              [1] AF-S Shutter
+
+[45] kNkMAIDCapability_AFcPriority
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 2
+            Current Value: AF-C Shutter/Focus
+            Available Values:
+              [0] AF-C Focus
+              [1] AF-C Shutter
+              [2] AF-C Shutter/Focus
+
+[46] kNkMAIDCapability_CWMeteringDiameter
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 5, Current Index: 1
+            Current Value: 12 mm
+            Available Values:
+              [0] 8 mm
+              [1] 12 mm
+              [2] 15 mm
+              [3] 20 mm
+              [4] Average
+
+[47] kNkMAIDCapability_AELockonRelease
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[48] kNkMAIDCapability_AutoOffDelay
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 10, Current Index: 1
+            Current Value: 6 seconds
+            Available Values:
+              [0] 4 seconds
+              [1] 6 seconds
+              [2] 8 seconds
+              [3] 16 seconds
+              [4] 30 seconds
+              [5] 1 minute
+              [6] 5 minutes
+              [7] 10 minutes
+              [8] 30 minutes
+              [9] Eternal
+
+[49] kNkMAIDCapability_SelfTimerDuration
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 2
+            Current Value: 10 seconds
+            Available Values:
+              [0] 2 seconds
+              [1] 5 seconds
+              [2] 10 seconds
+              [3] 20 seconds
+
+[50] kNkMAIDCapability_LCDBackLight
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[51] kNkMAIDCapability_ApertureDial
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[52] kNkMAIDCapability_AEAFLockButton
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 18, Current Index: 3
+            Current Value: AE Lock and AF Lock
+            Available Values:
+              [0] None
+              [1] Preview
+              [2] FV Lock
+              [3] AE Lock and AF Lock
+              [4] AE Lock only
+              [5] AE Lock and Hold Reset
+              [6] AE Lock and Hold
+              [7] AF Lock only
+              [8] Disable SB flash
+              [9] Auto Stop of BKT
+              [10] Metering Matrix
+              [11] Metering Center Weighted
+              [12] Metering Spot
+              [13] AF-ON
+              [14] Virtual horizon
+              [15] Access top item in MY MENU
+              [16] Live view
+              [17] + NEF (RAW)
+
+[53] kNkMAIDCapability_ShootingSpeed
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 7, Current Index: 0
+            Current Value: 7 frames / second
+            Available Values:
+              [0] 7 frames / second
+              [1] 6 frames / second
+              [2] 5 frames / second
+              [3] 4 frames / second
+              [4] 3 frames / second
+              [5] 2 frames / second
+              [6] 1 frame / second
+
+[54] kNkMAIDCapability_ShootingLimit
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 1, Max: 100, Current: 100
+
+[55] kNkMAIDCapability_LockCamera
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[56] kNkMAIDCapability_LockShutterSpeed
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 18
+    [BOOLEAN] Value: False
+
+[57] kNkMAIDCapability_LockAperture
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 18
+    [BOOLEAN] Value: False
+
+[58] kNkMAIDCapability_LensInfo
+    Tipo: kNkMAIDCapType_String
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Get
+    [STRING] Value: VR 24-120/F4G
+
+[59] kNkMAIDCapability_UserComment
+    Tipo: kNkMAIDCapType_String
+    Visibility: 5
+    Operations: 6
+    [STRING] Value: COMMENTOO                           
+
+[60] kNkMAIDCapability_NumberingMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 2, Current Index: 1
+            Current Value: Sequential filename assignment
+            Available Values:
+              [0] Normal filename assignment
+              [1] Sequential filename assignment
+
+[61] kNkMAIDCapability_WBPresetNumber
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 5, Current Index: 0
+            Current Value: Preset 1
+            Available Values:
+              [0] Preset 1
+              [1] Preset 2
+              [2] Preset 3
+              [3] Preset 4
+              [4] Preset 5
+
+[62] kNkMAIDCapability_SensitivityInterval
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: 1/3
+            Available Values:
+              [0] 1/3
+              [1] 1/2
+              [2] 1
+
+[63] kNkMAIDCapability_ShootNoCard
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[64] kNkMAIDCapability_ImageSize
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: L(4256*2832)
+            Available Values:
+              [0] L(4256*2832)
+              [1] M(3184*2120)
+              [2] S(2128*1416)
+
+[65] kNkMAIDCapability_WBGainRed
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [RANGE] Min: 0, Max: 7,99609375, Current: 1,875
+
+[66] kNkMAIDCapability_WBGainBlue
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [RANGE] Min: 0, Max: 7,99609375, Current: 1,265625
+
+[67] kNkMAIDCapability_SelectFUNC
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 17, Current Index: 14
+            Current Value: Access top item in MY MENU
+            Available Values:
+              [0] None
+              [1] Preview
+              [2] FV Lock
+              [3] AE Lock and AF Lock
+              [4] AE Lock Only
+              [5] AE Lock and Hold Reset
+              [6] AE Lock and Hold
+              [7] AF Lock only
+              [8] Disable SB flash
+              [9] Auto Stop of BKT
+              [10] Metering Matrix
+              [11] Metering Center Weighted
+              [12] Metering Spot
+              [13] Virtual horizon
+              [14] Access top item in MY MENU
+              [15] Live view
+              [16] + NEF (RAW)
+
+[68] kNkMAIDCapability_MenuBank
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 0
+            Current Value: A
+            Available Values:
+              [0] A
+              [1] B
+              [2] C
+              [3] D
+
+[69] kNkMAIDCapability_ResetCustomSetting
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[70] kNkMAIDCapability_IsoControl
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[71] kNkMAIDCapability_NoiseReduction
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[72] kNkMAIDCapability_FocusAreaLed
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 2
+            Current Value: On
+            Available Values:
+              [0] Auto
+              [1] Off
+              [2] On
+
+[73] kNkMAIDCapability_AfSubLight
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[74] kNkMAIDCapability_FinderMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 2, Current Index: 1
+            Current Value: Grid On
+            Available Values:
+              [0] Grid Off
+              [1] Grid On
+
+[75] kNkMAIDCapability_InternalSplMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 2
+            Current Value: Command
+            Available Values:
+              [0] TTL
+              [1] Manual
+              [2] Command
+              [3] Repeating Flash
+
+[76] kNkMAIDCapability_EnableComment
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[77] kNkMAIDCapability_ResetFileNumber
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[78] kNkMAIDCapability_ExpCompInterval
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: 1/3 Step
+            Available Values:
+              [0] 1/3 Step
+              [1] 1/2 Step
+              [2] 1 Step
+
+[79] kNkMAIDCapability_ResetMenuBank
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[80] kNkMAIDCapability_WBTuneColorTemp
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 31, Current Index: 0
+            Current Value: 2500
+            Available Values:
+              [0] 2500
+              [1] 2560
+              [2] 2630
+              [3] 2700
+              [4] 2780
+              [5] 2860
+              [6] 2940
+              [7] 3030
+              [8] 3130
+              [9] 3230
+              [10] 3330
+              [11] 3450
+              [12] 3570
+              [13] 3700
+              [14] 3850
+              [15] 4000
+              [16] 4170
+              [17] 4350
+              [18] 4550
+              [19] 4760
+              ... and 11 more values
+
+[81] kNkMAIDCapability_ShootingMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 6, Current Index: 0
+            Current Value: 0
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+              [4] 4
+              [5] 7
+
+[82] kNkMAIDCapability_LockFV
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [BOOLEAN] Value: False
+
+[83] kNkMAIDCapability_RemainContinuousShooting
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 18
+    [UNSIGNED] Value: 12
+
+[84] kNkMAIDCapability_ShootingBankName
+    Tipo: kNkMAIDCapType_Array
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [TYPE: kNkMAIDCapType_Array] Not implemented in test
+
+[85] kNkMAIDCapability_WBPresetName
+    Tipo: kNkMAIDCapType_Array
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [TYPE: kNkMAIDCapType_Array] Not implemented in test
+
+[86] kNkMAIDCapability_FmmManual
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 41, Current Index: 29
+            Current Value: 500
+            Available Values:
+              [0] 0
+              [1] 6
+              [2] 8
+              [3] 13
+              [4] 15
+              [5] 16
+              [6] 18
+              [7] 20
+              [8] 24
+              [9] 25
+              [10] 28
+              [11] 35
+              [12] 43
+              [13] 45
+              [14] 50
+              [15] 55
+              [16] 58
+              [17] 70
+              [18] 80
+              [19] 85
+              ... and 21 more values
+
+[87] kNkMAIDCapability_F0Manual
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 23, Current Index: 15
+            Current Value: 80
+            Available Values:
+              [0] 0
+              [1] 12
+              [2] 14
+              [3] 18
+              [4] 20
+              [5] 25
+              [6] 28
+              [7] 33
+              [8] 35
+              [9] 40
+              [10] 45
+              [11] 50
+              [12] 56
+              [13] 63
+              [14] 71
+              [15] 80
+              [16] 95
+              [17] 110
+              [18] 130
+              [19] 150
+              ... and 3 more values
+
+[88] kNkMAIDCapability_CustomBankName
+    Tipo: kNkMAIDCapType_Array
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [TYPE: kNkMAIDCapType_Array] Not implemented in test
+
+[89] kNkMAIDCapability_ExposureDelay
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[90] kNkMAIDCapability_CenterButtonOnShooting
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: Reset to Center
+            Available Values:
+              [0] Reset to Center
+              [1] Display Selected Area
+              [2] Not Used
+
+[91] kNkMAIDCapability_CenterButtonOnPlayback
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 0
+            Current Value: Thumbnail
+            Available Values:
+              [0] Thumbnail
+              [1] Histogram
+              [2] Zoom
+              [3] Choose folder
+
+[92] kNkMAIDCapability_MultiSelector
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 2, Current Index: 1
+            Current Value: Start lightly pressed timer
+            Available Values:
+              [0] Don't Start lightly pressed timer
+              [1] Start lightly pressed timer
+
+[93] kNkMAIDCapability_MultiSelectorDirection
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[94] kNkMAIDCapability_CommandDialDirection
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[95] kNkMAIDCapability_UniversalMode
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[96] kNkMAIDCapability_VerticalAfButton
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 7, Current Index: 0
+            Current Value: AF-ON
+            Available Values:
+              [0] AF-ON
+              [1] AE-L/AF-L
+              [2] AE Lock
+              [3] AE Lock Reset by Release
+              [4] AE Lock and Hold
+              [5] AF-L
+              [6] Same as Fn button
+
+[97] kNkMAIDCapability_FlashSyncTime
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 9, Current Index: 1
+            Current Value: 1/250 sec (FP Auto)
+            Available Values:
+              [0] 1/320 sec (FP Auto)
+              [1] 1/250 sec (FP Auto)
+              [2] 1/250 sec
+              [3] 1/200 sec
+              [4] 1/160 sec
+              [5] 1/125 sec
+              [6] 1/100 sec
+              [7] 1/80 sec
+              [8] 1/60 sec
+
+[98] kNkMAIDCapability_FlashSlowLimit
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 12, Current Index: 0
+            Current Value: 1/60 sec
+            Available Values:
+              [0] 1/60 sec
+              [1] 1/30 sec
+              [2] 1/15 sec
+              [3] 1/8 sec
+              [4] 1/4 sec
+              [5] 1/2 sec
+              [6] 1  sec
+              [7] 2  sec
+              [8] 4  sec
+              [9] 8  sec
+              [10] 15 sec
+              [11] 30 sec
+
+[99] kNkMAIDCapability_ModelingOnPreviewButton
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[100] kNkMAIDCapability_BracketingFactor
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 4, Current Index: 0
+            Current Value: ExposureTime + TTL control
+            Available Values:
+              [0] ExposureTime + TTL control
+              [1] Exposure time + Aperture + TTL control
+              [2] Aperture + TTL control
+              [3] TTL control
+
+[101] kNkMAIDCapability_USBSpeed
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 2, Current Index: 1
+            Current Value: 1
+            Available Values:
+              [0] 0
+              [1] 1
+
+[102] kNkMAIDCapability_WBPresetData
+    Tipo: kNkMAIDCapType_Generic
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [TYPE: kNkMAIDCapType_Generic] Not implemented in test
+
+[103] kNkMAIDCapability_ContinuousShootingNum
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[104] kNkMAIDCapability_EnableBracketing
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[105] kNkMAIDCapability_BracketingType
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: 36
+    Operations: 10
+    [ENUM] Length: 8, Current Index: 3
+            Current Value: 3
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+              [4] 4
+              [5] 5
+              [6] 6
+              [7] 7
+
+[106] kNkMAIDCapability_AEBracketingStep
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: 36
+    Operations: 10
+    [ENUM] Length: 3, Current Index: 2
+            Current Value: 3
+            Available Values:
+              [0] 0
+              [1] 2
+              [2] 3
+
+[107] kNkMAIDCapability_WBBracketingStep
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: 36
+    Operations: 10
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: 0
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+
+[108] kNkMAIDCapability_BracketingCount
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 0
+
+[109] kNkMAIDCapability_CameraInclination
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 18
+    [UNSIGNED] Value: 0
+
+[110] kNkMAIDCapability_CaptureDustImage
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[111] kNkMAIDCapability_ZoomRateOnPlayback
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 3, Current Index: 0
+            Current Value: 2 x
+            Available Values:
+              [0] 2 x
+              [1] 3 x
+              [2] 4 x
+
+[112] kNkMAIDCapability_ExternalFlashSort
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 3
+
+[113] kNkMAIDCapability_ExternalOldTypeFlashMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 3, Current Index: 2
+            Current Value: 6
+            Available Values:
+              [0] 0
+              [1] 7
+              [2] 6
+
+[114] kNkMAIDCapability_ExternalNewTypeFlashMode
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 9, Current Index: 8
+            Current Value: 8
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+              [4] 4
+              [5] 5
+              [6] 6
+              [7] 7
+              [8] 8
+
+[115] kNkMAIDCapability_InternalFlashStatus
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 2
+
+[116] kNkMAIDCapability_ExternalFlashStatus
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 2
+
+[117] kNkMAIDCapability_InternalFlashComp
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [RANGE] Min: -3, Max: 1, Current: 0
+
+[118] kNkMAIDCapability_ExternalFlashComp
+    Tipo: kNkMAIDCapType_Range
+    Visibility: 36
+    Operations: kNkMAIDCapOperation_Get
+    [RANGE] Min: -3, Max: 3, Current: 0
+
+[119] kNkMAIDCapability_ISOAutoShutterTime
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 17
+
+[120] kNkMAIDCapability_InternalSplValue
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[121] kNkMAIDCapability_CameraInclinationMode
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[122] kNkMAIDCapability_CCDDataMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 3
+
+[123] kNkMAIDCapability_JpegCompressionPolicy
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[124] kNkMAIDCapability_ExpBaseMatrix
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: -1, Max: 1, Current: 0
+
+[125] kNkMAIDCapability_ExpBaseCenter
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: -1, Max: 1, Current: 0
+
+[126] kNkMAIDCapability_ExpBaseSpot
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: -1, Max: 1, Current: 0
+
+[127] kNkMAIDCapability_CameraType
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 45
+
+[128] kNkMAIDCapability_NoiseReductionHighISO
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[129] kNkMAIDCapability_EasyExposureCompMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[130] kNkMAIDCapability_ImageColorSpace
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[131] kNkMAIDCapability_ISOAutoHiLimit
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 16
+
+[132] kNkMAIDCapability_BeepEx
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[133] kNkMAIDCapability_AFLockOnEx
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[134] kNkMAIDCapability_CellKind
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[135] kNkMAIDCapability_InternalSplMRPTValue
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 3
+
+[136] kNkMAIDCapability_InternalSplMRPTCount
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 14, Current Index: 8
+            Current Value: 8
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+              [4] 4
+              [5] 5
+              [6] 6
+              [7] 7
+              [8] 8
+              [9] 9
+              [10] 10
+              [11] 11
+              [12] 12
+              [13] 13
+
+[137] kNkMAIDCapability_InternalSplMRPTInterval
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 9
+
+[138] kNkMAIDCapability_InternalSplCommandChannel
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[139] kNkMAIDCapability_InternalSplCmdSelfComp
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 9
+
+[140] kNkMAIDCapability_InternalSplCmdGroupAMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[141] kNkMAIDCapability_InternalSplCmdGroupAComp
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 9
+
+[142] kNkMAIDCapability_InternalSplCmdGroupAValue
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[143] kNkMAIDCapability_InternalSplCmdGroupBMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[144] kNkMAIDCapability_InternalSplCmdGroupBComp
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 9
+
+[145] kNkMAIDCapability_InternalSplCmdGroupBValue
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[146] kNkMAIDCapability_InternalSplCmdSelfMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[147] kNkMAIDCapability_InternalSplCmdSelfValue
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[148] kNkMAIDCapability_SelectFUNC2
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 7, Current Index: 0
+            Current Value: None
+            Available Values:
+              [0] None
+              [1] Choose Image Area
+              [2] Choose Exposure Time and Aperture by 1 EV
+              [3] Auto bracketing
+              [4] Dynamic AF area
+              [5] Choose non-CPU lens number
+              [6] Shutter spd & aperture lock
+
+[149] kNkMAIDCapability_AFCapture
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Hidden
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[150] kNkMAIDCapability_ImageConfirmTime
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 6, Current Index: 0
+            Current Value: 4 seconds
+            Available Values:
+              [0] 4 seconds
+              [1] 10 seconds
+              [2] 20 seconds
+              [3] 1 minute
+              [4] 5 minutes
+              [5] 10 minutes
+
+[151] kNkMAIDCapability_InfoDisplayErrStatus
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [BOOLEAN] Value: False
+
+[152] kNkMAIDCapability_CompressRAWBitMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[153] kNkMAIDCapability_PictureControl
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 17, Current Index: 0
+            Current Value: 1
+            Available Values:
+              [0] 1
+              [1] 2
+              [2] 3
+              [3] 4
+              [4] 101
+              [5] 102
+              [6] 103
+              [7] 104
+              [8] 201
+              [9] 202
+              [10] 203
+              [11] 204
+              [12] 205
+              [13] 206
+              [14] 207
+              [15] 208
+              [16] 209
+
+[154] kNkMAIDCapability_Active_D_Lighting
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 6
+
+[155] kNkMAIDCapability_DynamicAFArea
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 3
+
+[156] kNkMAIDCapability_InfoDispSetting
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[157] kNkMAIDCapability_PreviewButton
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 17, Current Index: 13
+            Current Value: Virtual horizon
+            Available Values:
+              [0] None
+              [1] Preview
+              [2] FV Lock
+              [3] AE Lock and AF Lock
+              [4] AE Lock Only
+              [5] AE Lock and Hold Reset
+              [6] AE Lock and Hold
+              [7] AF Lock only
+              [8] Disable SB flash
+              [9] Auto Stop of BKT
+              [10] Metering Matrix
+              [11] Metering Center Weighted
+              [12] Metering Spot
+              [13] Virtual horizon
+              [14] Access top item in MY MENU
+              [15] Live view
+              [16] + NEF (RAW)
+
+[158] kNkMAIDCapability_PreviewButton2
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 7, Current Index: 0
+            Current Value: None
+            Available Values:
+              [0] None
+              [1] Choose Image Area
+              [2] Choose Exposure Time and Aperture by 1 EV
+              [3] Auto Bracketing
+              [4] Dynamic AF area
+              [5] Choose non-CPU lens number
+              [6] Shutter spd & aperture lock
+
+[159] kNkMAIDCapability_AEAFLockButton2
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 6, Current Index: 2
+            Current Value: Auto Bracketing
+            Available Values:
+              [0] None
+              [1] Choose Image Area
+              [2] Auto Bracketing
+              [3] Dynamic AF area
+              [4] Choose non-CPU lens number
+              [5] Shutter spd & aperture lock
+
+[160] kNkMAIDCapability_IndicatorDisplay
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[161] kNkMAIDCapability_LiveViewMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[162] kNkMAIDCapability_LiveViewDriveMode
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[163] kNkMAIDCapability_LiveViewStatus
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[164] kNkMAIDCapability_LiveViewImageZoomRate
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: 36
+    Operations: 10
+    [ENUM] Length: 7, Current Index: 0
+            Current Value: 0
+            Available Values:
+              [0] 0
+              [1] 1
+              [2] 2
+              [3] 3
+              [4] 4
+              [5] 5
+              [6] 6
+
+[165] kNkMAIDCapability_ContrastAF
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: 36
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 16
+
+[166] kNkMAIDCapability_DeleteDramImage
+    Tipo: kNkMAIDCapType_Process
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Start
+    [TYPE: kNkMAIDCapType_Process] Not implemented in test
+
+[167] kNkMAIDCapability_CurrentPreviewID
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [UNSIGNED] Value: 0
+
+[168] kNkMAIDCapability_GetPreviewImageLow
+    Tipo: kNkMAIDCapType_Array
+    Visibility: 5
+    Operations: 10
+    [TYPE: kNkMAIDCapType_Array] Not implemented in test
+
+[169] kNkMAIDCapability_GetPreviewImageNormal
+    Tipo: kNkMAIDCapType_Array
+    Visibility: 5
+    Operations: 10
+    [TYPE: kNkMAIDCapType_Array] Not implemented in test
+
+[170] kNkMAIDCapability_GetLiveViewImage
+    Tipo: kNkMAIDCapType_Array
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Get
+    [TYPE: kNkMAIDCapType_Array] Not implemented in test
+
+[171] kNkMAIDCapability_MFDriveStep
+    Tipo: kNkMAIDCapType_Range
+    Visibility: 36
+    Operations: kNkMAIDCapOperation_Get
+    [RANGE] Min: 1, Max: 32767, Current: 1
+
+[172] kNkMAIDCapability_MFDrive
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: 36
+    Operations: 0
+    [ERROR] [kNkMAIDResult_NotSupported] (kNkMAIDCommand_CapGet, 33353, kNkMAIDDataType_UnsignedPtr, 296724981936)
+
+[173] kNkMAIDCapability_ContrastAFArea
+    Tipo: kNkMAIDCapType_Point
+    Visibility: 36
+    Operations: 0
+    [TYPE: kNkMAIDCapType_Point] Not implemented in test
+
+[174] kNkMAIDCapability_CompressRAWEx
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[175] kNkMAIDCapability_CellKindPriority
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[176] kNkMAIDCapability_WBFluorescentType
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 3
+
+[177] kNkMAIDCapability_WBTuneColorAdjust
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[178] kNkMAIDCapability_WBTunePreset1
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[179] kNkMAIDCapability_WBTunePreset2
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[180] kNkMAIDCapability_WBTunePreset3
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[181] kNkMAIDCapability_WBTunePreset4
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[182] kNkMAIDCapability_WBTunePreset5
+    Tipo: kNkMAIDCapType_Range
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 6
+    [RANGE] Min: 0, Max: 168, Current: 84
+
+[183] kNkMAIDCapability_AFAreaPoint
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[184] kNkMAIDCapability_ManualSetLensNo
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[185] kNkMAIDCapability_AutoDXCrop
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: True
+
+[186] kNkMAIDCapability_PictureControlData
+    Tipo: kNkMAIDCapType_Generic
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [TYPE: kNkMAIDCapType_Generic] Not implemented in test
+
+[187] kNkMAIDCapability_GetPicCtrlInfo
+    Tipo: kNkMAIDCapType_Generic
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [TYPE: kNkMAIDCapType_Generic] Not implemented in test
+
+[188] kNkMAIDCapability_DeleteCustomPictureControl
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Set
+    [ERROR] [kNkMAIDResult_NotSupported] (kNkMAIDCommand_CapGet, 33370, kNkMAIDDataType_UnsignedPtr, 296724981936)
+
+[189] kNkMAIDCapability_LensType
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 273
+
+[190] kNkMAIDCapability_ChangedPictureControl
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 10
+    [ENUM] Length: 0, Current Index: 0
+
+[191] kNkMAIDCapability_LiveViewProhibit
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: kNkMAIDCapOperation_Get
+    [UNSIGNED] Value: 0
+
+[192] kNkMAIDCapability_AutoOffPhoto
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 6, Current Index: 1
+            Current Value: 10 seconds
+            Available Values:
+              [0] 4 seconds
+              [1] 10 seconds
+              [2] 20 seconds
+              [3] 1 minute
+              [4] 5 minutes
+              [5] 10 minutes
+
+[193] kNkMAIDCapability_AutoOffMenu
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 6, Current Index: 2
+            Current Value: 20 seconds
+            Available Values:
+              [0] 4 seconds
+              [1] 10 seconds
+              [2] 20 seconds
+              [3] 1 minute
+              [4] 5 minutes
+              [5] 10 minutes
+
+[194] kNkMAIDCapability_AutoOffInfo
+    Tipo: kNkMAIDCapType_Enum
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 14
+    [ENUM] Length: 6, Current Index: 1
+            Current Value: 10 seconds
+            Available Values:
+              [0] 4 seconds
+              [1] 10 seconds
+              [2] 20 seconds
+              [3] 1 minute
+              [4] 5 minutes
+              [5] 10 minutes
+
+[195] kNkMAIDCapability_ScreenTips
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[196] kNkMAIDCapability_IlluminationSetting
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[197] kNkMAIDCapability_ShutterSpeedLockSetting
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[198] kNkMAIDCapability_ApertureLockSetting
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[199] kNkMAIDCapability_VignetteControl
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 1
+
+[200] kNkMAIDCapability_EnableCopyright
+    Tipo: kNkMAIDCapType_Boolean
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [BOOLEAN] Value: False
+
+[201] kNkMAIDCapability_ArtistName
+    Tipo: kNkMAIDCapType_String
+    Visibility: 5
+    Operations: 6
+    [STRING] Value: MARRK
+
+[202] kNkMAIDCapability_CopyrightInfo
+    Tipo: kNkMAIDCapType_String
+    Visibility: 5
+    Operations: 6
+    [STRING] Value: MARRK
+
+[203] kNkMAIDCapability_AngleLevel
+    Tipo: kNkMAIDCapType_Float
+    Visibility: 5
+    Operations: kNkMAIDCapOperation_Get
+    [FLOAT] Value: 359,49402
+
+[204] kNkMAIDCapability_EnableCommandDialOnPlaybackEx
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+[205] kNkMAIDCapability_ExchangeDialsEx
+    Tipo: kNkMAIDCapType_Unsigned
+    Visibility: kNkMAIDCapVisibility_Vendor
+    Operations: 22
+    [UNSIGNED] Value: 0
+
+================================================================================
+Report generated at: 2026-09-25 19:52:01

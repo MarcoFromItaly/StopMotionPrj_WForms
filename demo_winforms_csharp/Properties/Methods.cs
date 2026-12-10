@@ -210,7 +210,7 @@ class Methods
         try
         {
             // Crea la cartella "Reports" se non esiste
-            string reportsFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Reports");
+            string reportsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StopMotionPrj_WForms", "Reports");
             if (!Directory.Exists(reportsFolder))
             {
                 Directory.CreateDirectory(reportsFolder);
