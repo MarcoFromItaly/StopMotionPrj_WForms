@@ -38,12 +38,14 @@ namespace demo_winforms_csharp
         private Timer liveViewTimer;
         private int batteryLevel = 0;
         private int idx = 0;
-        private string saveFramesDirTemp = @"..\Frames";
-        private string saveFramesDirPrj = @"\Frames\";
-        private string saveFramesDirPrjBackup = @"\FramesBackup\";
-        private string saveSettingsDirectory = @"..\Settings";
-        private string pathJson = "tabella_md3_Nikon.json";
-        private string pathJsonSelIdx = "sel_idx.json";
+        private static readonly string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StopMotionPrj_WForms");
+        private string saveFramesDirTemp = Path.Combine(appDir, @"Temp\", @"\Frames");
+        private readonly string saveFramesDirPrj = @"\Frames\";
+        private readonly string saveFramesDirPrjBackup = @"\FramesBackup\";
+        private readonly string saveSettingsDirectory = Path.Combine(appDir, @"Data\", @"\Settings");
+        // ogni voce ha un file json (1_general.json, 2_video.json, ecc...) 
+        private readonly string pathJson = Path.Combine(appDir, @"Data\", "tabella_md3_Nikon.json");
+        private readonly string pathJsonSelIdx = Path.Combine(appDir, @"Data\", "sel_idx.json");
         private List<string> md3files = new();
         private List<int> selectedIdxs = new();
         private List<ModuleType> tabella = new();
@@ -625,7 +627,7 @@ namespace demo_winforms_csharp
                     catch(Exception ex) { MessageBox.Show(ex.ToString()); }
 
 
-                    saveFramesDirTemp = Path.GetDirectoryName(saveFileDialog1.FileName + saveFramesDirPrj);
+                    //saveFramesDirTemp = Path.GetDirectoryName(saveFileDialog1.FileName + saveFramesDirPrj);
                     isProjSaved = true;
                 }
 
