@@ -19,9 +19,16 @@ namespace demo_winforms_csharp
         public string PercorsoSelezionato { get; private set; }
         private List<ProgettoRecente> _tuttiIRecenti = new List<ProgettoRecente>();
 
+        // menu tasto destro
+        private ContextMenuStrip _ctxMenu;
+        private ToolStripMenuItem _removeMenuItem;
+        private ToolStripMenuItem _pinnedItemMenu;
+        private ToolStripMenuItem _copyPathItemMenu;
+
         public StartWin()
         {
             InitializeComponent();
+            CreaMenuContestuale();
 
             // Colonne della ListView (si può fare anche dal Designer)
             lvRecenti.View = View.Details;
@@ -35,6 +42,28 @@ namespace demo_winforms_csharp
 
             _tuttiIRecenti = RecentiStore.Carica();
             MostraRecenti();
+
+        }
+        private void CreaMenuContestuale()
+        {
+            _ctxMenu = new ContextMenuStrip();
+            _pinnedItemMenu = new ToolStripMenuItem("Appunta in alto");
+            _copyPathItemMenu = new ToolStripMenuItem("Copia percorso");
+            _removeMenuItem = new ToolStripMenuItem("Rimuovi dall'elenco");
+
+            _ctxMenu.Items.Add(_pinnedItemMenu);
+            _ctxMenu.Items.Add(_copyPathItemMenu);
+            _ctxMenu.Items.Add(new ToolStripSeparator());
+            _ctxMenu.Items.Add(_removeMenuItem);
+
+            _pinnedItemMenu.Click += PinnedItemMenu_Click;
+            _copyPathItemMenu.Click += CopyPathItemMenu_Click;
+            _removeMenuItem.Click += RemoveMenuItem_Click;
+
+            _ctxMenu.Opening += CtxMenu_Opening;
+
+            lvRecenti.ContextMenuStrip = _ctxMenu;
+            lvRecenti.MouseDown += lvRecenti_MouseDown;
         }
 
 
@@ -88,6 +117,11 @@ namespace demo_winforms_csharp
             foreach (var p in risultati)
             {
                 var item = new ListViewItem(p.Nome);
+                if (p.Appuntato)
+                {
+                    item.Font = new Font(lvRecenti.Font, FontStyle.Bold);
+                    item.ForeColor = Color.SteelBlue;
+                }
                 item.SubItems.Add(p.Percorso);
                 item.SubItems.Add(p.UltimaApertura.ToString("dd/MM/yyyy HH:mm"));
                 item.Tag = p; // così recuperi l'oggetto al doppio click
@@ -103,6 +137,78 @@ namespace demo_winforms_csharp
             if (lvRecenti.SelectedItems.Count == 0) return;
             var progetto = (ProgettoRecente)lvRecenti.SelectedItems[0].Tag;
             ApriProgetto(progetto.Nome, progetto.Percorso);
+        }
+
+        // ---------- MENU TASTO DX MOUSE ----
+
+        // Il tasto destro sulla ListView non sempre seleziona la riga: lo facciamo noi.
+        // Se clicchi nello spazio vuoto, deseleziona così il menu non si apre.
+        private void lvRecenti_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right) return;
+
+            var item = lvRecenti.GetItemAt(e.X, e.Y);   // funziona su tutta la riga con FullRowSelect
+            lvRecenti.SelectedItems.Clear();
+            if (item != null) item.Selected = true;
+        }
+
+        private ProgettoRecente ProgettoSelezionato()
+        {
+            return lvRecenti.SelectedItems.Count == 0
+                ? null
+                : (ProgettoRecente)lvRecenti.SelectedItems[0].Tag;
+        }
+
+        private void CtxMenu_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            var p = ProgettoSelezionato();
+            if (p == null)
+            {
+                e.Cancel = true;   // click su spazio vuoto: niente menu
+                return;
+            }
+
+            // il testo cambia in base allo stato
+            _pinnedItemMenu.Text = p.Appuntato ? "Rimuovi dagli appuntati" : "Appunta in alto";
+        }
+
+        private void PinnedItemMenu_Click(object sender, EventArgs e)
+        {
+            var p = ProgettoSelezionato();
+            if (p == null) return;
+
+            RecentiStore.ImpostaAppuntato(p.Percorso, !p.Appuntato);
+            RicaricaLista();
+        }
+
+        private void CopyPathItemMenu_Click(object sender, EventArgs e)
+        {
+            var p = ProgettoSelezionato();
+            if (p == null) return;
+
+            try { Clipboard.SetText(p.Percorso); }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                // gli appunti possono essere occupati da un'altra app
+                MessageBox.Show("Impossibile accedere agli appunti, riprova.");
+            }
+        }
+
+        private void RemoveMenuItem_Click(object sender, EventArgs e)
+        {
+            var p = ProgettoSelezionato();
+            if (p == null) return;
+
+            // Rimuove solo dall'elenco: NON cancella nulla dal disco
+            RecentiStore.Rimuovi(p.Percorso);
+            RicaricaLista();
+        }
+
+        // Ricarica dal file e riapplica il filtro attuale della ricerca
+        private void RicaricaLista()
+        {
+            _tuttiIRecenti = RecentiStore.Carica();
+            PopolaLista(txtCerca.Text);
         }
 
         // ---------- CREA PROGETTO ----------

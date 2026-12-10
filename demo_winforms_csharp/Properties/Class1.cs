@@ -66,13 +66,13 @@ namespace demo_winforms_csharp.Properties
     public class ProgettoRecente
     {
         public string Nome { get; set; }
-        public string Percorso { get; set; }        // cartella o file del progetto
+        public string Percorso { get; set; }
         public DateTime UltimaApertura { get; set; }
+        public bool Appuntato { get; set; }   // NUOVO (nei vecchi JSON vale false)
     }
 
     public static class RecentiStore
     {
-        // %AppData%\TuaApp\recenti.json
         private static readonly string FilePath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "TuaApp", "recenti.json");
@@ -82,19 +82,15 @@ namespace demo_winforms_csharp.Properties
             try
             {
                 if (!File.Exists(FilePath)) return new List<ProgettoRecente>();
-                string json = File.ReadAllText(FilePath);
-                var lista = JsonConvert.DeserializeObject<List<ProgettoRecente>>(json)
+                var lista = JsonConvert.DeserializeObject<List<ProgettoRecente>>(File.ReadAllText(FilePath))
                             ?? new List<ProgettoRecente>();
 
-                // Scarta i progetti che non esistono più su disco
                 return lista.Where(p => Directory.Exists(p.Percorso) || File.Exists(p.Percorso))
-                            .OrderByDescending(p => p.UltimaApertura)
+                            .OrderByDescending(p => p.Appuntato)          // appuntati in cima
+                            .ThenByDescending(p => p.UltimaApertura)
                             .ToList();
             }
-            catch
-            {
-                return new List<ProgettoRecente>(); // file corrotto: riparti pulito
-            }
+            catch { return new List<ProgettoRecente>(); }
         }
 
         public static void Salva(List<ProgettoRecente> lista)
@@ -103,18 +99,48 @@ namespace demo_winforms_csharp.Properties
             File.WriteAllText(FilePath, JsonConvert.SerializeObject(lista, Formatting.Indented));
         }
 
-        // Da chiamare quando apri o crei un progetto
         public static void Aggiungi(string nome, string percorso)
         {
             var lista = Carica();
+
+            // se esisteva già, mantieni lo stato "appuntato"
+            var esistente = lista.FirstOrDefault(p =>
+                string.Equals(p.Percorso, percorso, StringComparison.OrdinalIgnoreCase));
+            bool appuntato = esistente != null && esistente.Appuntato;
+
             lista.RemoveAll(p => string.Equals(p.Percorso, percorso, StringComparison.OrdinalIgnoreCase));
             lista.Insert(0, new ProgettoRecente
             {
                 Nome = nome,
                 Percorso = percorso,
-                UltimaApertura = DateTime.Now
+                UltimaApertura = DateTime.Now,
+                Appuntato = appuntato
             });
-            Salva(lista.Take(50).ToList()); // massimo 50 recenti
+
+            // il limite di 50 non deve mai tagliare gli appuntati
+            var daSalvare = lista.Where(p => p.Appuntato)
+                .Concat(lista.Where(p => !p.Appuntato).OrderByDescending(p => p.UltimaApertura).Take(50))
+                .ToList();
+            Salva(daSalvare);
+        }
+
+        // NUOVO
+        public static void Rimuovi(string percorso)
+        {
+            var lista = Carica();
+            lista.RemoveAll(p => string.Equals(p.Percorso, percorso, StringComparison.OrdinalIgnoreCase));
+            Salva(lista);
+        }
+
+        // NUOVO
+        public static void ImpostaAppuntato(string percorso, bool appuntato)
+        {
+            var lista = Carica();
+            var p = lista.FirstOrDefault(x =>
+                string.Equals(x.Percorso, percorso, StringComparison.OrdinalIgnoreCase));
+            if (p == null) return;
+            p.Appuntato = appuntato;
+            Salva(lista);
         }
     }
 }

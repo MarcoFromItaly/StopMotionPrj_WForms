@@ -39,13 +39,14 @@ namespace demo_winforms_csharp
         private int batteryLevel = 0;
         private int idx = 0;
         public static readonly string appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StopMotionPrj_WForms");
+        private static readonly string saveSettingsDirectory = Path.Combine(appDir, @"\xApp", @"\Settings");
+        
         private string saveFramesDirTemp = Path.Combine(appDir, @"\xApp", @"\Frames");
         private readonly string saveFramesDirPrj = @"\Frames\";
         private readonly string saveFramesDirPrjBackup = @"\FramesBackup\";
-        private readonly string saveSettingsDirectory = Path.Combine(appDir, @"\xApp", @"\Settings");
         // ogni voce ha un file json (1_general.json, 2_video.json, ecc...) 
-        private readonly string pathJson = Path.Combine(appDir, @"\xApp", @"\Settings", "tabella_md3_Nikon.json");
-        private readonly string pathJsonSelIdx = Path.Combine(appDir, @"\xApp", @"\Settings", "sel_idx.json");
+        private readonly string pathJson = Path.Combine(saveSettingsDirectory, "tabella_md3_Nikon.json");
+        private readonly string pathJsonSelIdx = Path.Combine(saveSettingsDirectory, "sel_idx.json");
         private List<string> md3files = new();
         private List<int> selectedIdxs = new();
         private List<ModuleType> tabella = new();
