@@ -11,7 +11,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices.ComTypes;
-using System.Text.Json;
 using System.Windows.Forms;
 using Xabe.FFmpeg;
 using System.Drawing.Imaging;
